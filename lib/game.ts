@@ -1,4 +1,5 @@
 export const QUESTIONS = 10;
+export const DAY_ONE = [60903, 26086272, 24893, 45210316, 3228403, 370229, 63569, 25523630, 9815, 16225] as const;
 const DAY_MS = 86_400_000;
 const LAUNCH = Date.UTC(2026, 10, 30);
 
@@ -50,10 +51,24 @@ function hash(value: string) {
   return state >>> 0;
 }
 
-export function createSchedule<T extends Pick<Article, "id" | "topic" | "difficulty">>(articles: T[]) {
-  const topics = [...new Set(articles.map((article) => article.topic))].sort();
+export function createSchedule<T extends Pick<Article, "id" | "topic" | "difficulty">>(
+  articles: T[], firstDay: readonly number[] = [],
+) {
+  const byId = new Map(articles.map((article) => [article.id, article]));
+  if (byId.size !== articles.length || articles.length < QUESTIONS) throw new Error("Invalid puzzle catalog");
+  const cycle = firstDay.map((id) => {
+    const article = byId.get(id);
+    if (!article) throw new Error(`Missing Day 1 article: ${id}`);
+    byId.delete(id);
+    return article;
+  });
+  if (cycle.length && cycle.length !== QUESTIONS) throw new Error("Day 1 requires ten articles");
+  const available = [...byId.values()];
+  const topics = [...new Set(available.map((article) => article.topic))].sort();
+  const difficulties = [...new Set(available.map((article) => article.difficulty))].sort((a, b) => a - b);
+  const rounds = Math.floor(available.length / QUESTIONS);
   const tracks = topics.map((topic, track) => {
-    const buckets = [1, 2, 3].map((difficulty) => articles
+    const buckets = difficulties.map((difficulty) => available
       .filter((article) => article.topic === topic && article.difficulty === difficulty)
       .sort((a, b) => hash(`catalog-v1:${a.id}`) - hash(`catalog-v1:${b.id}`) || a.id - b.id));
     const result: T[] = [];
@@ -64,11 +79,58 @@ export function createSchedule<T extends Pick<Article, "id" | "topic" | "difficu
         if (item) { result.push(item); break; }
       }
     }
-    return result;
+    return {
+      topic, articles: result, head: 0, quota: Math.min(rounds, result.length),
+      surplus: Math.max(0, result.length - rounds), phase: hash(topic) % Math.max(1, rounds),
+    };
   });
-  return (day: number) => tracks
-    .map((track) => track[(day - 1) % track.length])
-    .sort((a, b) => a.difficulty - b.difficulty || hash(`${day}:${a.id}`) - hash(`${day}:${b.id}`));
+  const append = (puzzle: T[]) => {
+    const day = Math.floor(cycle.length / QUESTIONS) + 1;
+    cycle.push(...puzzle.sort((a, b) =>
+      a.difficulty - b.difficulty || hash(`${day}:${a.id}`) - hash(`${day}:${b.id}`) || a.id - b.id));
+  };
+  const puzzles: T[][] = [];
+  for (let round = 0; round < rounds; round++) {
+    const puzzle: T[] = [];
+    const counts = new Map<string, number>();
+    const take = (track: typeof tracks[number]) => {
+      puzzle.push(track.articles[track.head++]);
+      counts.set(track.topic, (counts.get(track.topic) ?? 0) + 1);
+    };
+    for (const track of tracks) {
+      const before = Math.floor((round * track.quota + track.phase) / rounds);
+      const after = Math.floor(((round + 1) * track.quota + track.phase) / rounds);
+      if (after > before) take(track);
+    }
+    while (puzzle.length < QUESTIONS) {
+      const track = tracks.filter(({ surplus }) => surplus > 0)
+        .sort((a, b) => (counts.get(a.topic) ?? 0) - (counts.get(b.topic) ?? 0)
+          || b.surplus - a.surplus || a.topic.localeCompare(b.topic))[0];
+      take(track);
+      track.surplus--;
+    }
+    puzzles.push(puzzle);
+  }
+  for (const puzzle of puzzles) {
+    const difficulty = puzzle[0].difficulty;
+    if (puzzle.some((item) => item.difficulty !== difficulty)) continue;
+    for (const donor of puzzles) {
+      if (donor === puzzle) continue;
+      const index = donor.findIndex((item, i) => item.difficulty !== difficulty &&
+        puzzle.some((other) => other.topic === item.topic) &&
+        donor.some((other, j) => j !== i && other.difficulty !== difficulty));
+      if (index < 0) continue;
+      const target = puzzle.findIndex((item) => item.topic === donor[index].topic);
+      [puzzle[target], donor[index]] = [donor[index], puzzle[target]];
+      break;
+    }
+  }
+  for (const puzzle of puzzles) append(puzzle);
+  append(tracks.flatMap((track) => track.articles.slice(track.head)));
+  return (day: number) => {
+    const start = (day - 1) % cycle.length * QUESTIONS % cycle.length;
+    return Array.from({ length: QUESTIONS }, (_, index) => cycle[(start + index) % cycle.length]);
+  };
 }
 
 export function normalize(value: string) {

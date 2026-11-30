@@ -19,9 +19,11 @@ A blind guessability check shows only the chosen categories to a model and requi
 
 `data/clue-exclusions.json` records editorial exclusions: real categories that are misleading or too generic to show for a specific answer.
 
+To expand an existing catalog, run `python3 scripts/harvest_wikipedia.py /path/to/candidates.txt --cache /path/to/responses.sqlite`, then `npm run data -- --extend data/cfdb-expansion.txt --extend /path/to/candidates.txt --cache /path/to/responses.sqlite`. The expansion excludes stubs, lists, and pages without a tech or math signal before applying the existing clue and blind-guess gates. It preserves the released articles and checkpoints each batch, including the existing guess cache.
+
 Run the pipeline's unit tests with `python3 -m unittest discover -s tests -p 'test_*.py'`. Catalog and schedule checks run with `npm test`.
 
-Day 1 is November 30, 2026 in the browser's local time. Each day draws one article from each of ten seeded topic tracks and mixes difficulties. Tracks rotate without repeating within their cycle, so the schedule never runs out. Changing the inputs or scheduling seed can change previously published puzzles; treat the active catalog as a release artifact.
+Day 1 is November 30, 2026 in the browser's local time, with its ten original questions pinned in order. The remaining questions are ordered in one catalog-wide cycle. Shorter topic tracks are spaced across the cycle, using extra questions from larger tracks when ten distinct topics are not possible. Every article appears once before the cycle restarts, including when its end falls partway through a round. Changing the catalog can change later days; treat the active catalog as a release artifact.
 
 Attempts record the article ID they were played against. During load or import, an older round without IDs, or a round whose attempted IDs don't match the current puzzle, is skipped. Settings and matching rounds are preserved.
 

@@ -1,4 +1,4 @@
 import schedule from "../data/schedule.json";
-import { createSchedule } from "./game";
+import { createSchedule, DAY_ONE } from "./game";
 
-export const daily = createSchedule(schedule);
+export const daily = createSchedule(schedule, DAY_ONE);

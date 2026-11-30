@@ -1,6 +1,12 @@
 {
+  "Alphabet Inc.": ["Companies in the Dow Jones Global Titans 50", "Google"],
+  "Cisco": ["Companies in the Dow Jones Global Titans 50"],
+  "DeepScale": ["Software companies disestablished in 2015"],
   "Difference engine": ["Addition", "Subtraction"],
+  "HP Inc.": ["Hewlett-Packard"],
   "OpenAI": ["Artificial intelligence associations", "Research institutes in the San Francisco Bay Area"],
+  "Selfie": ["Selfies"],
+  "Starlink": ["SpaceX satellites"],
   "Turing test": ["1950 in computing"],
   "World Wide Web": ["Search engine optimization", "Search engine software"]
 }

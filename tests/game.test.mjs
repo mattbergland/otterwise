@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  completed, createAnswerIndex, createSchedule, dateForDay, dayForDate, groupCategories,
+  completed, createAnswerIndex, createSchedule, dateForDay, DAY_ONE, dayForDate, groupCategories,
   judge, localDay, normalize, parseSave, score, shareScore, summarize,
 } from "../lib/game.ts";
 
@@ -10,20 +10,42 @@ const catalog = JSON.parse(readFileSync(new URL("../data/articles.json", import.
 const clueAudit = JSON.parse(readFileSync(new URL("../data/clue-audit.json", import.meta.url), "utf8"));
 const scheduleMetadata = JSON.parse(readFileSync(new URL("../data/schedule.json", import.meta.url), "utf8"));
 
-test("the catalog and daily schedule cover ten topics with mixed difficulty for a year", () => {
+test("the catalog and daily schedule stay balanced and use the whole catalog before repeating", () => {
   assert.ok(catalog.length >= 400);
   assert.ok(catalog.every(({ categories, extract }) => categories.length >= 4 && extract));
   assert.deepEqual(scheduleMetadata, catalog.map(({ id, topic, difficulty }) => ({ id, topic, difficulty })));
-  const schedule = createSchedule(catalog);
-  const reversed = createSchedule([...catalog].reverse());
-  for (let day = 1; day <= 365; day++) {
+  const opening = [60903, 26086272, 24893, 45210316, 3228403, 370229, 63569, 25523630, 9815, 16225];
+  const schedule = createSchedule(catalog, DAY_ONE);
+  const reversed = createSchedule([...catalog].reverse(), DAY_ONE);
+  assert.deepEqual(schedule(1).map(({ id }) => id), opening);
+  assert.equal(new Set(catalog.map(({ topic }) => topic)).size, 10);
+  const acrossDays = [];
+  const fullDays = Math.floor(catalog.length / 10);
+  for (let day = 1; day <= Math.max(365, fullDays + 1); day++) {
     const puzzle = schedule(day);
     assert.equal(puzzle.length, 10);
-    assert.equal(new Set(puzzle.map(({ topic }) => topic)).size, 10);
-    assert.ok(new Set(puzzle.map(({ difficulty }) => difficulty)).size >= 2);
+    assert.equal(new Set(puzzle.map(({ id }) => id)).size, 10);
+    if (day <= fullDays) {
+      assert.ok(new Set(puzzle.map(({ topic }) => topic)).size >= 5);
+      assert.ok(new Set(puzzle.map(({ difficulty }) => difficulty)).size >= 2);
+    }
     assert.deepEqual(puzzle.map(({ id }) => id), reversed(day).map(({ id }) => id));
-    if (day > 1) assert.ok(puzzle.every((article) => !schedule(day - 1).includes(article)));
+    acrossDays.push(...puzzle.map(({ id }) => id));
   }
+  assert.deepEqual(new Set(acrossDays.slice(0, catalog.length)), new Set(catalog.map(({ id }) => id)));
+  assert.deepEqual(acrossDays.slice(catalog.length, catalog.length + 10), opening.slice(0, acrossDays.length - catalog.length));
+});
+
+test("smaller tracks are spread across the cycle and a partial final day never skips articles", () => {
+  const catalog = Array.from({ length: 46 }, (_, id) => ({
+    id, topic: id < 34 ? "Large" : id < 42 ? "Medium" : "Small", difficulty: id % 3 + 1,
+  }));
+  const schedule = createSchedule(catalog);
+  const days = Array.from({ length: 5 }, (_, index) => schedule(index + 1));
+  assert.ok(days.slice(0, 4).every((day) => new Set(day.map(({ topic }) => topic)).size === 3));
+  const ids = days.flat().map(({ id }) => id);
+  assert.equal(new Set(ids.slice(0, 46)).size, 46);
+  assert.deepEqual(ids.slice(46), ids.slice(0, 4));
 });
 
 test("published clues have a unique Wikipedia match and enough specific categories", () => {

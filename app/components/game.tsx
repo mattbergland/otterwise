@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import catalog from "../../data/articles.json";
+import { daily } from "../../lib/catalog";
 import {
-  categoryUrl, completed, createAnswerIndex, createSchedule, displayDate, EMPTY_ROUND, groupCategories, judge,
+  categoryUrl, completed, createAnswerIndex, displayDate, EMPTY_ROUND, groupCategories, judge,
   localDay, OUTCOMES, QUESTIONS, score, shareScore, summarize, type Article, type Attempt, type Round,
 } from "../../lib/game";
 import { useGameStore } from "./store";
 import StatBlock from "./stat-block";
 
-const daily = createSchedule(catalog);
+const articlesById = new Map(catalog.map((article) => [article.id, article]));
 const answersFor = createAnswerIndex(catalog);
 
 function CategoryClues({ categories, group }: { categories: string[]; group: boolean }) {
@@ -168,7 +169,7 @@ function RoundView({ day }: { day: number }) {
   const { save, update } = useGameStore();
   const round = save.days[day] ?? EMPTY_ROUND;
   const { attempts, reveal } = round;
-  const articles = daily(day);
+  const articles = daily(day).map(({ id }) => articlesById.get(id)!);
   const index = attempts.length - Number(reveal);
   const article = articles[index];
   const attempt = attempts[index];

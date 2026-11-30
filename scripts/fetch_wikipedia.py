@@ -104,9 +104,9 @@ def batches(seq, size):
     return [seq[start:start + size] for start in range(0, len(seq), size)]
 
 
-def read_titles():
+def read_titles(path=ROOT / "data/titles.txt"):
     items = {}
-    for row in (ROOT / "data/titles.txt").read_text().splitlines():
+    for row in path.read_text().splitlines():
         if not row or row.startswith("#"):
             continue
         if row.startswith("@"):
@@ -114,12 +114,28 @@ def read_titles():
         elif row.startswith("="):
             difficulty = int(row[1:])
         else:
+            if row.startswith(("\\@", "\\=", "\\#", "\\\\")):
+                row = row[1:]
             title, *aliases = row.split("|")
             items[title] = (topic, difficulty, aliases)
     return items
 
 
-def page_batch(titles):
+EXCLUDED_TITLE = re.compile(r"^(?:lists? of|index of|outline of|glossary of|timeline of|comparison of)\b", re.I)
+TOPIC_SIGNALS = re.compile(
+    r"\b(?:algorithms?|artificial intelligence|astronauts?|astronautics|cipher|circuits?|"
+    r"comput(?:er|ers|ing|ation|ational)|cryptograph\w*|data structures?|databases?|"
+    r"digital|electronic\w*|engineering|hack(?:er|ers|ing)|hardware|information technology|"
+    r"internet|machine learning|mathemat\w*|microprocess\w*|online|operating systems?|"
+    r"programming|programmers?|robot\w*|satellites?|semiconductors?|software|"
+    r"spacecraft|space technolog\w*|startups?|tech(?:nology|nologies)?|telecommunicat\w*|"
+    r"theorems?|venture capital\w*|video games?|web(?:site|comics?)?)\b", re.I,
+)
+INCIDENTAL_TECH = re.compile(r"\bcomputer[- ]animated\b", re.I)
+POLITICAL_SUBJECT = re.compile(r"\b(?:political party|political movement|protest group)\b", re.I)
+
+
+def page_batch(titles, expanded=False):
     params = {
         "titles": "|".join(titles), "prop": "categories|description|extracts|pageimages|pageprops",
         "redirects": 1, "clshow": "!hidden", "cllimit": "max",
@@ -127,6 +143,9 @@ def page_batch(titles):
         "piprop": "thumbnail|name", "pithumbsize": 320, "pilimit": "max",
         "pifree": 1, "ppprop": "disambiguation|wikibase_item",
     }
+    if expanded:
+        params.pop("clshow")
+        params["clprop"] = "hidden"
     pages, renames = {}, {}
     continuation = {}
     while True:
@@ -138,7 +157,12 @@ def page_batch(titles):
             if "pageid" not in page:
                 continue
             saved = pages.setdefault(page["title"], {"categories": []})
-            saved["categories"].extend(item["title"][9:] for item in page.get("categories", []))
+            for item in page.get("categories", []):
+                name = item["title"][9:]
+                if not item.get("hidden", False):
+                    saved["categories"].append(name)
+                if expanded and name.casefold().endswith(" stubs"):
+                    saved["stub"] = True
             saved.update({key: value for key, value in page.items() if key != "categories"})
         continuation = data.get("continue")
         if not continuation:
@@ -565,15 +589,34 @@ def image_batch(names):
     return images
 
 
-def collect(titles, workers, guess_cache):
+def eligible_expansion(page):
+    if page.get("stub") or EXCLUDED_TITLE.match(page["title"]):
+        return False
+    description = page.get("description", "")
+    lead = page.get("extract", "")[:300].split(". ", 1)[0]
+    signals = [description, lead]
+    if not POLITICAL_SUBJECT.search(description):
+        signals.extend(page["categories"])
+    return any(TOPIC_SIGNALS.search(INCIDENTAL_TECH.sub("", value)) for value in signals)
+
+
+def reveals_answer(clues, title, aliases):
+    answers = {normalize_answer(value) for value in [title, *aliases]} - {""}
+    return any(normalize_answer(clue) in answers for clue in clues)
+
+
+def collect(titles, workers, guess_cache, expanded=False, existing_ids=()):
     exclusions = json.loads((ROOT / "data/clue-exclusions.json").read_text())
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        found = dict(pair for batch in pool.map(page_batch, batches(list(titles), 16)) for pair in batch.items())
+        found = dict(pair for batch in pool.map(lambda group: page_batch(group, expanded), batches(list(titles), 16))
+                     for pair in batch.items())
         items = {}
         wikidata_ids = {}
         for requested, (topic, difficulty, aliases) in titles.items():
             page = found.get(requested)
             if not page or "disambiguation" in page.get("pageprops", {}):
+                continue
+            if page["pageid"] in existing_ids or (expanded and not eligible_expansion(page)):
                 continue
             categories = safe_categories(dict.fromkeys(page["categories"]), page["title"], requested, aliases,
                                          exclusions.get(page["title"], []))
@@ -676,7 +719,7 @@ def collect(titles, workers, guess_cache):
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as model_pool:
             for i, (title, result) in enumerate(zip(list(items), model_pool.map(judge_article, list(items.values()))), 1):
                 article = items[title]
-                if result:
+                if result and not (expanded and reveals_answer(result[0], title, article["aliases"])):
                     article["categories"], audit[str(article["id"])] = result
                 else:
                     del items[title]
@@ -705,6 +748,13 @@ def write_schedule(path, articles):
     path.write_text(json.dumps(metadata, separators=(",", ":")) + "\n")
 
 
+def write_catalog(args, articles, audit, guesses):
+    args.guess_cache.write_text(json.dumps(guesses, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+    args.output.write_text(json.dumps(articles, ensure_ascii=False, separators=(",", ":")) + "\n")
+    args.audit.write_text(json.dumps(audit, separators=(",", ":")) + "\n")
+    write_schedule(args.schedule, articles)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "data/articles.json")
@@ -713,20 +763,52 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--cache", type=Path, help="Reuse successful Wikimedia responses from this local SQLite file.")
     parser.add_argument("--guess-cache", type=Path, default=ROOT / "data/guessability.json")
+    parser.add_argument("--extend", type=Path, action="append", metavar="CANDIDATES",
+                        help="Audit extra candidate files and append new articles to the existing outputs.")
+    parser.add_argument("--batch-size", type=int, default=300, help="Checkpoint an extended catalog after this many candidates.")
     args = parser.parse_args()
     cache_path = args.cache
     if cache_path:
         with sqlite3.connect(cache_path) as cache:
             cache.execute("CREATE TABLE IF NOT EXISTS queries (key TEXT PRIMARY KEY, response TEXT NOT NULL)")
-    titles = read_titles()
-    print(f"Fetching {len(titles)} curated Wikipedia titles", flush=True)
     guess_cache = json.loads(args.guess_cache.read_text()) if args.guess_cache.exists() else {}
-    articles, audit, used_guesses = collect(titles, args.workers, guess_cache)
-    args.guess_cache.write_text(json.dumps(used_guesses, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+    titles = read_titles()
+    if args.extend:
+        articles = json.loads(args.output.read_text())
+        audit = json.loads(args.audit.read_text())
+        extra = {}
+        published_titles = {article["title"] for article in articles}
+        topics = {spec[0] for spec in titles.values()}
+        for path in args.extend:
+            for title, (topic, difficulty, aliases) in read_titles(path).items():
+                if topic not in topics:
+                    parser.error(f"Unknown topic {topic!r} in {path}")
+                if title not in published_titles:
+                    base_topic, base_difficulty, base_aliases = extra.get(title, titles.get(title, (topic, difficulty, [])))
+                    extra[title] = (base_topic, base_difficulty, list(dict.fromkeys([*base_aliases, *aliases])))
+        tracks = {}
+        for title, spec in extra.items():
+            tracks.setdefault(spec[0], []).append(title)
+        ordered = [group[index] for index in range(max(map(len, tracks.values()), default=0))
+                   for group in tracks.values() if index < len(group)]
+        if args.batch_size < 1:
+            parser.error("--batch-size must be positive")
+        for group in batches(ordered, args.batch_size):
+            print(f"Auditing {len(group)} extra candidates; {len(articles)} published articles so far", flush=True)
+            new_articles, new_audit, used_guesses = collect(
+                {title: extra[title] for title in group}, args.workers, guess_cache, expanded=True,
+                existing_ids={article["id"] for article in articles},
+            )
+            articles.extend(new_articles)
+            audit.update(new_audit)
+            guess_cache.update(used_guesses)
+            write_catalog(args, articles, audit, guess_cache)
+    else:
+        print(f"Fetching {len(titles)} curated Wikipedia titles", flush=True)
+        articles, audit, used_guesses = collect(titles, args.workers, guess_cache)
+        if len(articles) < 400:
+            parser.error(f"Only {len(articles)} articles passed; expand the curated list before publishing")
+        guess_cache.update(used_guesses)
+        write_catalog(args, articles, audit, guess_cache)
     print(f"Eligible per topic: {dict(sorted((topic, sum(a['topic'] == topic for a in articles)) for topic in {a['topic'] for a in articles}))}", flush=True)
-    if len(articles) < 400:
-        parser.error(f"Only {len(articles)} articles passed; expand the curated list before publishing")
-    args.output.write_text(json.dumps(articles, ensure_ascii=False, separators=(",", ":")) + "\n")
-    args.audit.write_text(json.dumps(audit, separators=(",", ":")) + "\n")
-    write_schedule(args.schedule, articles)
     print(f"Wrote {len(articles)} articles to {args.output}")

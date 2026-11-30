@@ -1,7 +1,8 @@
 import unittest
 from unittest.mock import patch
 
-from scripts.fetch_wikipedia import category_memberships, category_sizes, certify_clues, closest_matches, guessability, safe_categories, select_clues
+from scripts.fetch_wikipedia import category_memberships, category_sizes, certify_clues, closest_matches, eligible_expansion, guessability, page_batch, read_titles, reveals_answer, safe_categories, select_clues
+from scripts.harvest_wikipedia import discover
 
 
 SOFTBANK = {
@@ -26,6 +27,46 @@ def softbank_selection():
 
 
 class ClueQualityTests(unittest.TestCase):
+    def test_expansion_rejects_clues_that_are_exact_answer_aliases(self):
+        self.assertTrue(reveals_answer(["Webcomics"], "Webcomic", ["Web comics", "Webcomics"]))
+        self.assertFalse(reveals_answer(["Software testing"], "Penetration test", ["Security testing"]))
+
+    def test_expansion_title_file_can_contain_a_literal_topic_marker(self):
+        with patch("pathlib.Path.read_text", return_value="@Culture\n=2\n\\@midnight\nAfter Midnight"):
+            self.assertEqual(read_titles(), {
+                "@midnight": ("Culture", 2, []), "After Midnight": ("Culture", 2, []),
+            })
+
+    def test_expansion_excludes_hidden_clues_stubs_lists_and_off_topic_pages(self):
+        with patch("scripts.fetch_wikipedia.query", return_value={"query": {"pages": [{
+            "pageid": 12, "title": "Example", "categories": [
+                {"title": "Category:Programming languages", "hidden": False},
+                {"title": "Category:Programming language stubs", "hidden": True},
+            ],
+        }]}}):
+            page = page_batch(["Example"], expanded=True)["Example"]
+        self.assertEqual(page["categories"], ["Programming languages"])
+        self.assertFalse(eligible_expansion(page))
+        self.assertTrue(eligible_expansion({**page, "stub": False}))
+        self.assertFalse(eligible_expansion({**page, "stub": False, "title": "List of examples"}))
+        self.assertFalse(eligible_expansion({**page, "stub": False, "categories": ["Cereal brands"]}))
+        self.assertFalse(eligible_expansion({**page, "stub": False, "categories": ["Computer-animated films"]}))
+        self.assertFalse(eligible_expansion({**page, "stub": False, "description": "Catalan protest group",
+                                            "categories": ["Internet vigilantism"]}))
+
+    def test_harvest_follows_subcategories_but_skips_lists_and_stubs(self):
+        graph = {"Operating systems": [
+            {"ns": 0, "title": "List of operating systems"},
+            {"ns": 14, "title": "Category:Software stubs"},
+            {"ns": 14, "title": "Category:Operating system families"},
+        ], "Operating system families": [
+            {"ns": 0, "title": "Unix"},
+            {"ns": 14, "title": "Category:Operating systems"},
+        ]}
+        with patch("scripts.harvest_wikipedia.ROOTS", {"Systems": ("Operating systems",)}), \
+                patch("scripts.harvest_wikipedia.members", side_effect=graph.__getitem__):
+            self.assertEqual(discover("Systems", 10, 10, 2), ("Systems", {"Unix": 2}))
+
     def test_sizes_use_article_page_counts_and_skip_hidden_categories(self):
         with patch("scripts.fetch_wikipedia.query", return_value={"query": {"pages": [
             {"title": "Category:Useful", "categoryinfo": {"size": 501, "pages": 67}},

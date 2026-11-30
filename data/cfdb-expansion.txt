@@ -1,0 +1,117 @@
+# On-theme subjects from https://desmony.github.io/cfdb/
+@AI
+=2
+ASIMO
+ELIZA
+Stochastic parrot
+Uncanny valley
+@Culture
+=2
+Azeroth
+Civilization (series)
+Death Stranding
+Donkey Kong
+Elden Ring
+Goncharov (meme)
+Gordon Freeman (character)
+Half-Life (video game)
+Hollow Knight
+Left 4 Dead
+Luigi (character)
+No Man's Sky
+Outer Wilds
+Papers, Please
+Persona (series)
+Rainbow Road (Mario Kart)
+Resident Evil
+Sam & Max
+Sonic the Hedgehog (character)
+Spore (2008 video game)
+Tails (Sonic the Hedgehog)
+Valorant
+@Hardware
+=2
+Apollo program
+Blu-ray
+Canadarm
+Cathode-ray tube
+Hubble Space Telescope
+International Space Station
+Radar
+Skylab
+Sojourner (rover)
+Solar sail
+Transistor
+Voyager program
+@Internet
+=2
+Alexandra Botez
+ArXiv
+Archive of Our Own
+Bluetooth
+Dril
+Encarta
+Facebook
+Firefox
+FiveThirtyEight
+GeoGuessr
+ICANN
+IShowSpeed
+Minitel
+Northernlion
+Nupedia
+Nyan Cat
+R/place
+Roko's basilisk
+Sealioning
+Silk Road (marketplace)
+Skibidi Toilet
+Streisand effect
+Time Cube
+Wplace
+@Math
+=2
+Arrow's impossibility theorem
+Butterfly effect
+Dodecagon
+Gödel, Escher, Bach
+Halting problem
+Riemann hypothesis
+Russell's paradox
+Sphere
+Tower of Hanoi
+@People
+=2
+Aaron Swartz
+Blaise Pascal
+Évariste Galois
+George Eastman
+Johannes Kepler
+John McAfee
+Mae Jemison
+Nikola Tesla
+Robert H. Goddard
+Sam Altman
+Sam Bankman-Fried
+Thomas Edison
+Tim Berners-Lee
+Yuri Gagarin
+@Silicon Valley
+=2
+Cambridge Analytica
+Casio
+Elizabeth Holmes
+Industrial Light & Magic
+LG Corporation
+Nokia
+Oracle Corporation
+PayPal
+The Boring Company
+@Software engineering
+=2
+Jargon File
+Quine (computing)
+@Systems
+=2
+ASCII
+Linux
