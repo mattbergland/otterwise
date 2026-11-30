@@ -8,10 +8,12 @@ import {
 
 const catalog = JSON.parse(readFileSync(new URL("../data/articles.json", import.meta.url), "utf8"));
 const clueAudit = JSON.parse(readFileSync(new URL("../data/clue-audit.json", import.meta.url), "utf8"));
+const scheduleMetadata = JSON.parse(readFileSync(new URL("../data/schedule.json", import.meta.url), "utf8"));
 
 test("the catalog and daily schedule cover ten topics with mixed difficulty for a year", () => {
   assert.ok(catalog.length >= 400);
   assert.ok(catalog.every(({ categories, extract }) => categories.length >= 4 && extract));
+  assert.deepEqual(scheduleMetadata, catalog.map(({ id, topic, difficulty }) => ({ id, topic, difficulty })));
   const schedule = createSchedule(catalog);
   const reversed = createSchedule([...catalog].reverse());
   for (let day = 1; day <= 365; day++) {
@@ -27,8 +29,8 @@ test("the catalog and daily schedule cover ten topics with mixed difficulty for 
 test("published clues have a unique Wikipedia match and enough specific categories", () => {
   assert.equal(Object.keys(clueAudit).length, catalog.length);
   for (const { id, title, categories } of catalog) {
-    const { sizes, specificity, intersection } = clueAudit[id];
-    assert.ok(categories.length >= 4 && categories.length <= 8, title);
+    const { sizes, specificity, intersection, quality, nearMisses, guessability } = clueAudit[id];
+    assert.ok(categories.length >= 5 && categories.length <= 8, title);
     assert.equal(new Set(categories).size, categories.length, title);
     assert.equal(sizes.length, categories.length, title);
     assert.ok(sizes.every((size) => Number.isInteger(size) && size > 0 && size <= 500), title);
@@ -37,8 +39,18 @@ test("published clues have a unique Wikipedia match and enough specific categori
     assert.ok(score >= 0.82, title);
     assert.equal(specificity, Math.round(score * 10_000) / 10_000, title);
     assert.deepEqual(intersection, [id], title);
+    assert.ok(quality.facets.length >= 2 && quality.families >= 3, title);
+    assert.ok(quality.maxStemCount <= 2 && quality.redundancy <= 0.24, title);
+    assert.ok(Object.keys(quality.defining).length && quality.substantive >= Math.ceil(categories.length / 2), title);
+    assert.ok(nearMisses.remaining.every((id) => nearMisses.alternatives.some((alt) => alt.id === id && !alt.competitive)), title);
+    assert.ok(guessability.rank >= 1 && guessability.rank <= 3, title);
+    assert.equal(guessability.guesses.length, 5, title);
   }
   assert.ok(!catalog.some(({ title }) => ["Artificial intelligence", "Spotify Wrapped"].includes(title)));
+  assert.ok(!catalog.some(({ title }) => title === "IBM System/360"));
+  const softBank = catalog.find(({ title }) => title === "SoftBank Group");
+  assert.ok(softBank?.categories.some((category) => /holding companies/i.test(category)));
+  assert.equal(judge("SoftBank Corp.", createAnswerIndex(catalog)(softBank)), "correct");
 });
 
 test("Day 1 starts at local midnight on November 30", () => {
@@ -93,4 +105,17 @@ test("save imports retain valid in-progress games and reject invalid round state
   source.days[1].reveal = false;
   source.days[1].finishedOn = 1;
   assert.throws(() => parseSave(JSON.stringify(source)), /Invalid Otterwise round/);
+});
+
+test("only attempts tied to the current puzzle survive a catalog change", () => {
+  const round = (attempts) => ({ attempts, reveal: true, finishedOn: null });
+  const first = { guess: "Unix", outcome: "correct", articleId: 100 };
+  const second = { guess: "Wrong", outcome: "wrong", articleId: 200 };
+  const settings = { focus: false, group: false, animation: true };
+  const legacy = { guess: "", outcome: "skipped" };
+  const source = { settings, days: { 1: round([first, second]), 2: round([legacy]), 3: round([first]) } };
+  const puzzle = (day) => day === 3 ? [{ id: 100 }, { id: 200 }] : [{ id: 200 }, { id: 100 }];
+  assert.deepEqual(parseSave(JSON.stringify(source), puzzle), { settings, days: { 3: source.days[3] } });
+  assert.throws(() => parseSave(JSON.stringify({ settings, days: { 1: round([{ ...first, articleId: -1 }]) } }), puzzle),
+    /Invalid Otterwise guess/);
 });

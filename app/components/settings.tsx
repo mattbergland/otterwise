@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
+import { daily } from "../../lib/catalog";
 import { parseSave, type Settings as Preferences } from "../../lib/game";
 import { useGameStore } from "./store";
 
@@ -29,10 +30,13 @@ export default function Settings() {
     event.target.value = "";
     if (!selected) return;
     try {
-      const imported = parseSave(await selected.text());
+      const contents = await selected.text();
+      const imported = parseSave(contents, daily);
+      const dropped = Object.keys(parseSave(contents).days).length - Object.keys(imported.days).length;
       if (!window.confirm("Replace the stats and settings stored in this browser?")) return;
       update(() => imported);
-      setMessage("Stats and settings imported.");
+      setMessage(dropped ? "Stats and settings imported. Rounds that don’t match the current puzzles were skipped."
+        : "Stats and settings imported.");
     } catch { setMessage("That file isn’t a valid Otterwise export."); }
   }
 

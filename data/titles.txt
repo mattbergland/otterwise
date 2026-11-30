@@ -474,7 +474,7 @@ Greylock Partners|Greylock
 Founders Fund
 Khosla Ventures
 Union Square Ventures|USV
-SoftBank Group|SoftBank
+SoftBank Group|SoftBank|SoftBank Corp.|SoftBank Corporation
 Venture capital|VC
 Angel investor
 Unicorn (finance)
@@ -966,3 +966,208 @@ Code Complete
 Clean Code
 The Pragmatic Programmer|Pragmatic Programmer
 You Aren't Gonna Need It|YAGNI
+
+# Additional concrete subjects for the balanced clue catalog
+@Software engineering
+=1
+Jenkins (software)
+Travis CI
+Selenium (software)
+Playwright (software)
+Jira (software)
+JUnit
+Vagrant (software)
+Figma
+Apache Maven
+Atlassian
+=2
+Advanced Packaging Tool
+Apache Ant
+Bazel (software)
+Gradle
+Bitbucket
+SourceForge
+Launchpad (website)
+TortoiseSVN
+Gerrit (software)
+PHPUnit
+Sentry (software)
+SonarQube
+CircleCI
+Azure DevOps Server
+GitHub Actions
+Bugzilla
+Redmine
+YouTrack
+Visual SourceSafe
+Rational Unified Process|RUP
+Scrum of scrums
+The Joel Test
+Planning poker
+Test Anything Protocol
+Google Test
+QUnit
+OpenRewrite
+Object Management Group
+Unified Modeling Language|UML
+Business Process Model and Notation|BPMN
+Architecture of Integrated Information Systems|ARIS
+PDCA|Plan do check act
+Capability Maturity Model|CMM
+=3
+EiffelStudio
+The Humane Interface
+Software Tools
+The Practice of Programming
+Programming Pearls
+Peopleware: Productive Projects and Teams|Peopleware
+Refactoring (book)
+Working Effectively with Legacy Code
+Software craftsmanship
+Computing Research Association
+@AI
+=1
+Apple Intelligence
+Grok (chatbot)
+Cursor (code editor)
+Character.ai
+Perplexity AI
+=2
+Tabnine
+Replika
+Jukebox (machine learning)
+Whisper (speech recognition system)
+DeepDream
+AI Dungeon
+Cleverbot
+Suno (platform)
+ImageNet Large Scale Visual Recognition Challenge|ILSVRC
+PARRY
+Nils Nilsson (researcher)
+Rodney Brooks
+Susan Calvin
+Ian Goodfellow
+@Hardware
+=1
+Atari 2600
+PlayStation Portable|PSP
+PlayStation Vita|PS Vita
+Nintendo 64|N64
+GameCube
+Game Boy Advance|GBA
+Sega Genesis|Mega Drive
+Sega Saturn
+Dreamcast
+Xbox 360
+Apple IIe
+Macintosh 128K
+Google Pixel
+Motorola Razr
+Motorola Droid
+Samsung Galaxy S
+@Math
+=2
+Martin Gardner
+Abel Prize
+Fields Medal
+Ramanujan's lost notebook
+Principia Mathematica
+Euclid's Elements|Elements
+The Princeton Companion to Mathematics
+Gabriel's horn
+Penrose tiling
+Hilbert curve
+Cantor set
+Alonzo Church
+George Boole
+Augustus De Morgan
+David Hilbert
+Emil Artin
+@Languages
+=2
+PostScript
+AppleScript
+Visual Basic for Applications|VBA
+VBScript
+QBasic
+QuickBASIC
+SAS language
+AutoHotkey
+AutoIt
+RPG (programming language)
+Clipper (programming language)
+FoxPro
+CA-Realizer
+Modula-2
+Oberon (programming language)
+Oberon-2
+J (programming language)
+Eiffel (programming language)
+Hack (programming language)
+CoffeeScript
+@Internet
+=2
+MapQuest
+OpenStreetMap|OSM
+DeviantArt
+Flickr
+Photobucket
+Imgur
+TinEye
+Angelfire
+Tripod.com
+Xanga
+Friendster
+Orkut
+Vine (service)
+LiveJournal
+Hulu
+ICQ
+@Systems
+=2
+Winamp
+GIMP
+Inkscape
+Krita
+Audacity (audio editor)
+Paint.NET
+Adobe Flash
+Shockwave Player
+@Culture
+=2
+Tomorrowland (film)
+eXistenZ
+Ready Player One (novel)
+Daemon (novel)
+The Machine Stops
+A Logic Named Joe
+23 (film)
+Colossus: The Forbin Project
+@Silicon Valley
+=2
+Palm, Inc.
+Compaq
+Netscape Communications
+Borland
+Maxis
+Sierra Entertainment
+LucasArts
+Autodesk
+Atari, Inc.
+Electronic Arts|EA
+@People
+=2
+Douglas McIlroy
+Robert Morris (cryptographer)
+Robert Tappan Morris
+Steve Furber
+David J. C. MacKay
+Dan Bricklin
+Bob Frankston
+Gary Kildall
+Jack Tramiel
+Jay Miner
+Trip Hawkins
+Roberta Williams
+Ken Williams (game developer)
+Sid Meier

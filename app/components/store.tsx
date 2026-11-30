@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { daily } from "../../lib/catalog";
 import { EMPTY_SAVE, localDay, parseSave, type Save } from "../../lib/game";
 
 const KEY = "otterwise-v1";
@@ -18,7 +19,7 @@ export function GameStore({ children }: { children: ReactNode }) {
     const read = () => {
       try {
         const value = localStorage.getItem(KEY);
-        saved.current = value ? parseSave(value) : EMPTY_SAVE;
+        saved.current = value ? parseSave(value, daily) : EMPTY_SAVE;
         setSave(saved.current);
       } catch {}
     };

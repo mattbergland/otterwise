@@ -15,7 +15,7 @@ export interface Article {
 }
 
 export type Outcome = "correct" | "close" | "wrong" | "skipped";
-export interface Attempt { guess: string; outcome: Outcome }
+export interface Attempt { guess: string; outcome: Outcome; articleId?: number }
 export interface Round { attempts: Attempt[]; reveal: boolean; finishedOn: number | null }
 export interface Settings { animation: boolean; group: boolean; focus: boolean }
 export interface Save { days: Record<string, Round>; settings: Settings }
@@ -50,13 +50,13 @@ function hash(value: string) {
   return state >>> 0;
 }
 
-export function createSchedule(articles: Article[]) {
+export function createSchedule<T extends Pick<Article, "id" | "topic" | "difficulty">>(articles: T[]) {
   const topics = [...new Set(articles.map((article) => article.topic))].sort();
   const tracks = topics.map((topic, track) => {
     const buckets = [1, 2, 3].map((difficulty) => articles
       .filter((article) => article.topic === topic && article.difficulty === difficulty)
       .sort((a, b) => hash(`catalog-v1:${a.id}`) - hash(`catalog-v1:${b.id}`) || a.id - b.id));
-    const result: Article[] = [];
+    const result: T[] = [];
     while (buckets.some((bucket) => bucket.length)) {
       const offset = (track + result.length) % buckets.length;
       for (let i = 0; i < buckets.length; i++) {
@@ -219,7 +219,7 @@ function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function parseSave(text: string): Save {
+export function parseSave(text: string, puzzleForDay?: (day: number) => readonly Pick<Article, "id">[]): Save {
   const source: unknown = JSON.parse(text);
   if (!object(source) || !object(source.days) || !object(source.settings)) throw new Error("Invalid Otterwise save");
   const settings = { ...DEFAULT_SETTINGS };
@@ -237,9 +237,18 @@ export function parseSave(text: string): Save {
         (round.finishedOn !== null && round.attempts.length !== QUESTIONS)) throw new Error("Invalid Otterwise round");
     const attempts: Attempt[] = round.attempts.map((attempt: unknown) => {
       if (!object(attempt) || typeof attempt.guess !== "string" || typeof attempt.outcome !== "string" ||
-          !Object.hasOwn(OUTCOMES, attempt.outcome)) throw new Error("Invalid Otterwise guess");
-      return { guess: attempt.guess.slice(0, 160), outcome: attempt.outcome as Outcome };
+          !Object.hasOwn(OUTCOMES, attempt.outcome) ||
+          (attempt.articleId !== undefined && (typeof attempt.articleId !== "number" ||
+            !Number.isSafeInteger(attempt.articleId) || attempt.articleId < 1))) throw new Error("Invalid Otterwise guess");
+      return {
+        guess: attempt.guess.slice(0, 160), outcome: attempt.outcome as Outcome,
+        ...(attempt.articleId !== undefined && { articleId: attempt.articleId }),
+      };
     });
+    if (puzzleForDay && attempts.length) {
+      const puzzle = puzzleForDay(Number(day));
+      if (attempts.some((attempt, index) => attempt.articleId !== puzzle[index]?.id)) continue;
+    }
     days[day] = { attempts, reveal: round.reveal, finishedOn: round.finishedOn };
   }
   return { days, settings };

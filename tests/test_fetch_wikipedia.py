@@ -1,7 +1,28 @@
 import unittest
 from unittest.mock import patch
 
-from scripts.fetch_wikipedia import category_sizes, certify_clues, select_clues
+from scripts.fetch_wikipedia import category_memberships, category_sizes, certify_clues, closest_matches, guessability, safe_categories, select_clues
+
+
+SOFTBANK = {
+    "Mobile phone companies of Japan": 9,
+    "Telecommunications companies of Japan": 11,
+    "Japanese companies established in 1981": 14,
+    "Internet service providers of Japan": 16,
+    "Telecommunications companies established in 1981": 19,
+    "Telecommunications companies based in Tokyo": 21,
+    "Keiretsu": 22,
+    "Conglomerate companies of Japan": 38,
+    "Holding companies based in Tokyo": 49,
+    "1994 initial public offerings": 74,
+    "Vodafone": 90,
+    "Companies in the Nikkei 225": 210,
+    "Japanese brands": 759,
+}
+
+
+def softbank_selection():
+    return select_clues(SOFTBANK, SOFTBANK, "Japanese investment holding company", "", "SoftBank Group")
 
 
 class ClueQualityTests(unittest.TestCase):
@@ -15,28 +36,62 @@ class ClueQualityTests(unittest.TestCase):
             query.assert_called_once_with(titles="Category:Useful|Category:Hidden|Category:Missing", prop="categoryinfo")
 
     def test_clue_selection_drops_broad_categories_and_requires_specificity(self):
-        sizes = {"Broad": 501, "Specific A": 10, "Specific B": 25, "Specific C": 90, "Context": 200}
-        clues, score = select_clues(sizes, sizes)
-        self.assertEqual(clues, ["Specific A", "Specific B", "Specific C", "Context"])
-        self.assertGreater(score, 0.82)
-        self.assertIsNone(select_clues(["Broad", "Specific A", "Specific B", "Specific C"], sizes))
-        self.assertIsNone(select_clues(sizes, dict(sizes, **{"Specific C": 180})))
-        self.assertIsNone(select_clues(sizes, dict.fromkeys(sizes, 150)))
+        clues, reserves, signals, _ = softbank_selection()
+        self.assertIn("Holding companies based in Tokyo", clues)
+        self.assertGreaterEqual(len(clues), 5)
+        self.assertLessEqual(sum("telecom" in signals[clue][1] for clue in clues), 2)
+        self.assertFalse({"1994 initial public offerings", "Companies in the Nikkei 225", "Japanese brands"} & set(clues + reserves))
+        self.assertIsNone(select_clues(SOFTBANK, dict.fromkeys(SOFTBANK, 150), "investment holding company", "", "SoftBank"))
+
+    def test_year_and_type_alone_are_not_a_defining_identity(self):
+        clues = ["1960s software", "Computer-related introductions in 1964", "32-bit computers", "Computing platforms", "1964 introductions"]
+        self.assertIsNone(select_clues(clues, dict.fromkeys(clues, 12), "IBM computer family (1964–1977)", "", "IBM System/360"))
+
+    def test_answer_phrases_with_short_parts_and_editorial_exclusions_are_not_shown(self):
+        self.assertEqual(safe_categories(["Wi-Fi", "Wi-Fi Alliance", "Wireless networking", "Computing platforms"],
+                                        "Wi-Fi", "Wi-Fi", ["WiFi"], ["Computing platforms"]), ["Wireless networking"])
 
     def test_intersection_includes_non_catalog_articles_across_continuation(self):
         def page(page_id, *names):
             return {"pageid": page_id, "categories": [{"title": f"Category:{name}"} for name in names]}
 
-        candidates = [
-            {"id": 1, "categories": ["Anchor", "A", "B", "C"]},
-            {"id": 2, "categories": ["Anchor", "A", "C", "D"]},
-        ]
         continuation = {"continue": "||", "gcmcontinue": "next-page"}
         with patch("scripts.fetch_wikipedia.query", side_effect=[
             {"query": {"pages": [page(1, "A", "B", "C"), page(2, "A", "C")]}, "continue": continuation},
             {"query": {"pages": [page(2, "D"), page(99, "A", "B", "C")]}},
         ]) as query:
-            self.assertEqual(certify_clues(candidates), {1: [1, 99], 2: [2]})
+            members = category_memberships("Anchor", ["A", "B", "C", "D"])
+            self.assertEqual(closest_matches(["Anchor", "A", "B", "C"], members), ([1, 99], [(2, "B")]))
+            self.assertEqual(closest_matches(["Anchor", "A", "C", "D"], members), ([2], [(1, "D"), (99, "D")]))
             self.assertEqual(query.call_args.kwargs["gcmcontinue"], "next-page")
             self.assertEqual(query.call_args.kwargs["gcmtitle"], "Category:Anchor")
             self.assertEqual(query.call_args.kwargs["gcmnamespace"], 0)
+
+    def test_a_popular_near_match_missing_the_first_anchor_requires_another_clue(self):
+        selected, reserves, options, identity = softbank_selection()
+        self.assertTrue(reserves)
+        members = {1: set(selected + reserves), 80: set(selected[1:]), 90: set(selected[1:])}
+        views = {1: 80, 80: 75, 90: 10}
+        selection = (selected, reserves, options, identity)
+        revised, audit = certify_clues(1, selection, SOFTBANK, members, views)
+        self.assertEqual(len(revised), len(selected) + 1)
+        self.assertEqual(audit["intersection"], [1])
+        self.assertEqual(audit["nearMisses"]["remaining"], [])
+        self.assertEqual([(candidate["id"], candidate["competitive"]) for candidate in audit["nearMisses"]["alternatives"]],
+                         [(80, True), (90, False)])
+        self.assertIsNone(certify_clues(1, (selected, [], options, identity), SOFTBANK, members, views))
+
+    def test_blind_guessability_retries_with_public_clues_only_and_accepts_aliases(self):
+        selection = softbank_selection()
+        selected, reserves, _, _ = selection
+        members = {1: set(selected + reserves)}
+        article = {"id": 1, "title": "SoftBank Group", "aliases": ["SoftBank Corp."]}
+        first = certify_clues(1, selection, SOFTBANK, members, {})
+        blind = unittest.mock.Mock(side_effect=[
+            ["One", "Two", "Three", "SoftBank Group", "Five"],
+            ["One", "SoftBank Corp.", "Three", "Four", "Five"],
+        ])
+        revised, audit = guessability(article, first, selection, SOFTBANK, members, {}, blind)
+        self.assertEqual(audit["guessability"]["rank"], 2)
+        self.assertEqual(audit["guessability"]["originalRank"], 4)
+        self.assertEqual([call.args for call in blind.call_args_list], [(selected,), (revised,)])

@@ -193,9 +193,9 @@ function RoundView({ day }: { day: number }) {
     });
   }
 
-  function record(item: Attempt) {
+  function record(item: Omit<Attempt, "articleId">) {
     changeRound((current) => current.reveal || completed(current) || current.attempts.length !== index ? current : {
-      ...current, attempts: [...current.attempts, item], reveal: true,
+      ...current, attempts: [...current.attempts, { ...item, articleId: article.id }], reveal: true,
     });
     setSuggest(false);
   }
