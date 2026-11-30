@@ -1,0 +1,882 @@
+# Topic | Difficulty | Canonical article or redirect | Optional answer aliases separated by |
+@Languages
+=1
+Python (programming language)
+JavaScript
+Java (programming language)
+C (programming language)
+C++
+C Sharp (programming language)|C#
+Ruby (programming language)
+Swift (programming language)
+Go (programming language)|Golang
+Rust (programming language)
+TypeScript
+PHP
+Kotlin (programming language)
+SQL
+HTML
+CSS|Cascading Style Sheets
+Scratch (programming language)
+R (programming language)
+MATLAB
+Visual Basic (.NET)|VB.NET|Visual Basic .NET
+Objective-C
+Assembly language
+Dart (programming language)
+Perl
+Lua (programming language)
+=2
+Haskell
+Clojure
+Lisp (programming language)
+Common Lisp
+Scheme (programming language)
+Racket (programming language)
+OCaml
+Erlang (programming language)
+Elixir (programming language)
+Julia (programming language)
+Fortran
+COBOL
+BASIC
+Pascal (programming language)
+Ada (programming language)
+Scala (programming language)
+Solidity
+Groovy (programming language)|Apache Groovy
+PowerShell
+Bash (Unix shell)
+F Sharp (programming language)|F#
+Prolog
+ActionScript
+Logo (programming language)
+AssemblyScript
+=3
+Smalltalk
+APL (programming language)
+ALGOL 68
+SNOBOL
+Simula
+BCPL
+B (programming language)
+Forth (programming language)
+Awk
+Sed
+Tcl
+Wolfram Language
+Nim (programming language)
+Zig (programming language)
+Brainfuck
+INTERCAL
+Malbolge
+Whitespace (programming language)
+Verilog
+VHDL
+GLSL|OpenGL Shading Language
+WebAssembly|Wasm
+Elm (programming language)
+PureScript
+Agda (programming language)
+Rocq|Coq
+Lean (proof assistant)
+D (programming language)
+Ring (programming language)
+Q (programming language from Kx Systems)
+@Systems
+=1
+Linux
+Microsoft Windows|Windows
+macOS|Mac OS X|OS X
+iOS
+Android (operating system)
+Unix
+Ubuntu
+Debian
+Google Chrome|Chrome
+Firefox|Mozilla Firefox
+Safari (web browser)
+Internet Explorer|IE
+Git
+GitHub
+GitLab
+Docker (software)
+Kubernetes|K8s
+Adobe Photoshop|Photoshop
+Microsoft Excel|Excel
+Microsoft Word|Word
+Vim (text editor)
+Visual Studio Code|VS Code|VSCode
+WordPress
+ChromeOS|Chrome OS
+MS-DOS
+=2
+FreeBSD
+OpenBSD
+Solaris (operating system)
+Red Hat Enterprise Linux|RHEL
+Arch Linux
+Fedora Linux|Fedora
+Linux Mint
+NixOS
+Alpine Linux
+Emacs
+GNU Emacs
+GNU Compiler Collection|GCC
+LLVM
+Apache HTTP Server|Apache
+Nginx
+Apache Kafka|Kafka
+Elasticsearch
+Redis
+PostgreSQL|Postgres
+MySQL
+SQLite
+MongoDB
+React (software)|React.js|ReactJS
+Angular (web framework)|AngularJS
+Node.js|NodeJS
+Next.js|NextJS
+=3
+Plan 9 from Bell Labs|Plan 9
+Haiku (operating system)
+TempleOS
+MINIX
+AmigaOS
+System 7
+NeXTSTEP
+MULTICS
+CTSS|Compatible Time-Sharing System
+VAX/VMS|OpenVMS|VMS
+ReactOS
+GNU Hurd|Hurd
+X Window System|X11
+Wayland (protocol)
+systemd
+BusyBox
+GNU Bash|Bash
+Apache Subversion|SVN|Subversion
+Mercurial
+Concurrent Versions System|CVS
+Perforce
+CMake
+Meson (software)
+WebKit
+Gecko (software)
+Chromium (web browser)
+QEMU
+Wine (software)
+WINE
+OpenSSL
+@AI
+=1
+Artificial intelligence|AI
+Machine learning|ML
+Deep learning
+ChatGPT
+OpenAI
+Claude (language model)
+Google DeepMind|DeepMind
+Google Gemini|Gemini
+Gemini (chatbot)
+DALL-E|DALL·E
+Stable Diffusion
+Midjourney
+Siri
+Amazon Alexa|Alexa
+Google Assistant
+AlphaGo
+Turing test
+Robotics
+Natural language processing|NLP
+Computer vision
+Large language model|LLM
+Generative artificial intelligence|Generative AI
+Recommendation system|Recommender system
+=2
+Watson (computer)|IBM Watson
+Deep Blue (chess computer)|IBM Deep Blue
+AlphaZero
+AlphaFold
+Generative pre-trained transformer|GPT
+GPT-3
+GPT-4
+BERT (language model)
+Llama (language model)|Meta Llama
+DeepSeek
+Anthropic
+Hugging Face
+TensorFlow
+PyTorch
+Scikit-learn
+Keras
+Transformer (deep learning architecture)
+Convolutional neural network|CNN
+Recurrent neural network|RNN
+Generative adversarial network|GAN
+Diffusion model
+Reinforcement learning
+Supervised learning
+Unsupervised learning
+Backpropagation
+Q-learning
+ImageNet
+=3
+Perceptron
+ELIZA
+SHRDLU
+MYCIN
+General Problem Solver
+Logic Theorist
+Dartmouth workshop|Dartmouth Summer Research Project on Artificial Intelligence
+AI winter|Artificial intelligence winter
+Symbolic artificial intelligence|Symbolic AI
+Expert system
+Connectionism
+Long short-term memory|LSTM
+Attention (machine learning)
+Attention Is All You Need
+Word2vec
+Support vector machine|SVM
+Random forest
+Boosting (machine learning)
+Gradient boosting
+Autoencoder
+Variational autoencoder|VAE
+Boltzmann machine
+Hopfield network
+Restricted Boltzmann machine|RBM
+Markov decision process|MDP
+Monte Carlo tree search|MCTS
+Temporal difference learning
+Retrieval-augmented generation|RAG
+Reinforcement learning from human feedback|RLHF
+Chain-of-thought prompting|Chain of thought
+@People
+=1
+Alan Turing
+Ada Lovelace
+Grace Hopper
+Linus Torvalds
+Steve Jobs
+Steve Wozniak|Woz
+Bill Gates
+Paul Allen
+Tim Berners-Lee|Tim Berners Lee
+Mark Zuckerberg
+Jeff Bezos
+Elon Musk
+Jensen Huang
+Larry Page
+Sergey Brin
+Sam Altman
+Tim Cook
+Satya Nadella
+Steve Ballmer
+Jack Dorsey
+Mark Cuban
+Katherine Johnson
+Albert Einstein
+Isaac Newton
+=2
+Dennis Ritchie
+Ken Thompson
+Guido van Rossum
+James Gosling
+Bjarne Stroustrup
+Brendan Eich
+Yukihiro Matsumoto|Matz
+John Carmack
+John Romero
+Donald Knuth
+Edsger W. Dijkstra|Edsger Dijkstra
+Margaret Hamilton (software engineer)
+Barbara Liskov
+Frances Allen|Fran Allen
+John von Neumann
+Claude Shannon
+Vint Cerf|Vinton Cerf
+Robert E. Kahn|Bob Kahn|Robert Kahn
+Richard Stallman
+Brian Kernighan
+John McCarthy (computer scientist)
+Marvin Minsky
+Geoffrey Hinton
+Yann LeCun
+Yoshua Bengio
+Demis Hassabis
+Fei-Fei Li|Fei Fei Li
+Andrew Ng
+Ilya Sutskever
+Dario Amodei
+=3
+Sophie Wilson
+Radia Perlman
+Mary Allen Wilkes
+Jean Bartik
+Betty Holberton
+Karen Spärck Jones|Karen Sparck Jones
+Judea Pearl
+Leslie Lamport
+John Backus
+Niklaus Wirth
+Ole-Johan Dahl
+Kristen Nygaard
+Tony Hoare|C. A. R. Hoare
+Robin Milner
+Alan Kay
+Douglas Engelbart|Doug Engelbart
+Ivan Sutherland
+Charles Babbage
+Herman Hollerith
+Maurice Wilkes
+Kathleen Booth
+John Bardeen
+Robert Noyce
+Gordon Moore
+Andrew Grove|Andy Grove
+William Shockley
+Jack Kilby
+Seymour Cray
+Robert Metcalfe|Bob Metcalfe
+Martin Fowler (software engineer)
+@Silicon Valley
+=1
+Apple Inc.|Apple
+Microsoft
+Google
+Amazon (company)|Amazon.com
+Meta Platforms|Meta|Facebook
+Nvidia|NVIDIA Corporation
+Intel
+IBM|International Business Machines
+AMD|Advanced Micro Devices
+Oracle Corporation|Oracle
+Netflix
+Uber
+Airbnb
+Tesla, Inc.|Tesla|Tesla Inc
+PayPal
+Stripe, Inc.|Stripe
+Salesforce
+Dropbox
+LinkedIn
+Reddit
+Pinterest
+Snap Inc.|Snap
+Spotify
+eBay
+Qualcomm
+=2
+Y Combinator|YC
+Sequoia Capital
+Andreessen Horowitz|a16z
+Kleiner Perkins
+Accel (venture capital firm)
+Benchmark (venture capital firm)
+Greylock Partners|Greylock
+Founders Fund
+Khosla Ventures
+Union Square Ventures|USV
+SoftBank Group|SoftBank
+Venture capital|VC
+Angel investor
+Unicorn (finance)
+Startup company|Startup
+Initial public offering|IPO
+Dot-com bubble|Dot com bubble
+Sand Hill Road
+Silicon Valley
+Stanford University
+Silicon Valley Bank|SVB
+Peter Thiel
+Marc Andreessen
+Paul Graham (programmer)
+Jessica Livingston
+Reid Hoffman
+Vinod Khosla
+Mary Meeker
+Ben Horowitz
+=3
+Fairchild Semiconductor
+Shockley Semiconductor Laboratory|Shockley Semiconductor
+Traitorous eight
+Homebrew Computer Club
+PARC (company)|Xerox PARC
+The Mother of All Demos|Mother of All Demos
+Computer History Museum
+NeXT
+Sun Microsystems
+Netscape
+Silicon Graphics|SGI
+SRI International|Stanford Research Institute
+Bell Labs|Bell Laboratories
+General Magic
+Pets.com|Pets dot com
+Webvan
+GeoCities
+Excite (web portal)
+Lycos
+AltaVista
+John Doerr
+Don Valentine
+Esther Dyson
+Andy Bechtolsheim
+Scott McNealy
+Michael Moritz
+Arthur Rock
+Nolan Bushnell
+Vinod Dham
+TechCrunch
+@Hardware
+=1
+iPhone
+iPad
+Macintosh|Mac
+MacBook Air
+MacBook Pro
+Apple Watch
+Apple Vision Pro|Vision Pro
+Apple II|Apple 2
+Commodore 64|C64
+IBM Personal Computer|IBM PC
+Raspberry Pi
+Arduino
+PlayStation
+PlayStation 2|PS2
+Xbox (console)|Xbox
+Nintendo Switch
+Game Boy
+Steam Deck
+Oculus Rift
+Virtual reality|VR
+Graphics processing unit|GPU
+Central processing unit|CPU
+Solid-state drive|SSD
+Hard disk drive|HDD
+USB|Universal Serial Bus
+=2
+ARM architecture family|ARM architecture|ARM
+x86
+x86-64|AMD64|x64
+RISC-V
+Reduced instruction set computer|RISC
+Complex instruction set computer|CISC
+Intel 4004
+Intel 8080
+Intel 8086
+Intel 80386|386
+Pentium
+Motorola 68000|M68k
+MOS Technology 6502|6502
+Zilog Z80|Z80
+PowerPC
+Apple M1|M1
+GeForce
+Radeon
+CUDA
+Tensor Processing Unit|TPU
+Field-programmable gate array|FPGA
+Transistor
+Integrated circuit|IC|Microchip
+Moore's law|Moores law
+Semiconductor device
+Flash memory
+Dynamic random-access memory|DRAM
+=3
+ZX Spectrum
+BBC Micro
+Altair 8800
+Commodore PET
+Atari ST
+Amiga
+Lisa (computer)|Apple Lisa
+Xerox Alto
+PDP-11
+VAX
+Cray-1
+ENIAC
+EDVAC
+Colossus computer|Colossus
+Manchester Baby
+EDSAC
+IBM System/360|System 360|System/360
+UNIVAC I|UNIVAC
+Atanasoff–Berry computer|Atanasoff Berry Computer|ABC
+Difference engine
+Analytical engine
+Jacquard machine|Jacquard loom
+Core memory|Magnetic-core memory
+MOSFET
+GaAs
+Fin field-effect transistor|FinFET
+Nanosheet transistor|Gate-all-around FET
+EUV lithography|Extreme ultraviolet lithography
+Photolithography
+IBM Deep Blue|Deep Blue
+@Internet
+=1
+Internet
+World Wide Web|WWW|The Web
+Wi-Fi|WiFi
+Bluetooth
+Ethernet
+Hypertext Transfer Protocol|HTTP
+HTTPS
+Domain Name System|DNS
+IP address
+Email|E-mail
+Wikipedia
+Google Search|Google
+YouTube
+Facebook
+Instagram
+TikTok
+Twitter|X
+Twitch (service)
+Discord
+WhatsApp
+Signal (messaging app)
+Zoom (software)
+Slack (software)
+Spotify Wrapped|Wrapped
+Bitcoin
+=2
+ARPANET
+DARPA
+Transmission Control Protocol|TCP
+User Datagram Protocol|UDP
+Internet Protocol|IP
+IPv6
+Border Gateway Protocol|BGP
+Transport Layer Security|TLS|SSL
+Secure Shell|SSH
+OAuth
+WebSocket
+Representational state transfer|REST
+GraphQL
+JSON
+XML
+RSS
+BitTorrent
+Tor (network)
+Usenet
+Internet Relay Chat|IRC
+Simple Mail Transfer Protocol|SMTP
+File Transfer Protocol|FTP
+Virtual private network|VPN
+Cloud computing
+Amazon Web Services|AWS
+Microsoft Azure|Azure
+Google Cloud Platform|Google Cloud|GCP
+Cloudflare
+=3
+Model–view–controller|MVC|Model view controller
+Content delivery network|CDN
+Dynamic Host Configuration Protocol|DHCP
+Network address translation|NAT
+Address Resolution Protocol|ARP
+Spanning Tree Protocol|STP
+Routing Information Protocol|RIP
+Open Shortest Path First|OSPF
+Multiprotocol Label Switching|MPLS
+QUIC
+HTTP/3
+WebRTC
+Kerberos (protocol)
+OpenID
+Security Assertion Markup Language|SAML
+Gopher (protocol)
+Finger (protocol)
+Network News Transfer Protocol|NNTP
+Telnet
+XMPP|Jabber
+ActivityPub
+Matrix (protocol)
+InterPlanetary File System|IPFS
+Lightning Network
+Ethereum
+Proof of work|PoW
+Proof of stake|PoS
+Pretty Good Privacy|PGP
+GnuPG|GNU Privacy Guard|GPG
+@Math
+=1
+Pi|π
+Euler's number|e
+Golden ratio|Phi|φ
+Fibonacci sequence|Fibonacci numbers
+Prime number
+Infinity
+Pythagorean theorem|Pythagoras theorem
+Calculus
+Linear algebra
+Geometry
+Probability
+Statistics
+Bayes' theorem|Bayes theorem
+Normal distribution|Gaussian distribution|Bell curve
+Game theory
+Möbius strip|Mobius strip
+Klein bottle
+Fractal
+Mandelbrot set
+Chaos theory
+Rubik's Cube|Rubiks cube
+Euclid
+Pythagoras
+Leonhard Euler
+Carl Friedrich Gauss|Carl Gauss
+=2
+Fermat's Last Theorem|Fermats Last Theorem
+Riemann hypothesis
+Goldbach's conjecture|Goldbach conjecture
+Collatz conjecture
+Four color theorem|Four colour theorem
+Gödel's incompleteness theorems|Godels incompleteness theorem
+Banach–Tarski paradox|Banach Tarski paradox
+Monty Hall problem
+Birthday problem|Birthday paradox
+Prisoner's dilemma|Prisoners dilemma
+Nash equilibrium
+Central limit theorem|CLT
+Law of large numbers
+Fourier transform
+Laplace transform
+Fourier series
+Eigenvalues and eigenvectors|Eigenvalues|Eigenvectors
+Matrix multiplication
+Determinant
+Taylor series
+Newton's method|Newton Raphson method
+Graph theory
+Number theory
+Set theory
+Category theory
+Topology
+Boolean algebra
+Complex number
+Bertrand Russell
+John Nash (mathematician)
+Srinivasa Ramanujan|Ramanujan
+=3
+Zermelo–Fraenkel set theory|ZFC|ZF
+Continuum hypothesis
+Axiom of choice
+Cantor's diagonal argument|Diagonal argument
+Halting problem
+P versus NP problem|P vs NP|P=NP|P versus NP
+NP-completeness
+NP-hardness
+Cook–Levin theorem|Cook Levin theorem
+Millennium Prize Problems
+Poincaré conjecture
+Navier–Stokes equations|Navier Stokes equations
+Yang–Mills existence and mass gap|Yang Mills mass gap
+Birch and Swinnerton-Dyer conjecture
+Gödel numbering|Godel numbering
+Russell's paradox|Russell paradox
+Hilbert's hotel|Hilbert Hotel
+Hilbert's problems|Hilbert problems
+Ramsey theory
+Combinatorics
+Kuratowski's theorem|Kuratowski theorem
+Euler characteristic
+Galois theory
+Group theory
+Emmy Noether
+Évariste Galois
+Kurt Gödel
+Grigori Perelman
+Maryam Mirzakhani
+Terence Tao
+Andrew Wiles
+Paul Erdős
+@Software engineering
+=1
+Software engineering
+Computer programming|Programming
+Object-oriented programming|OOP
+Functional programming
+Open-source software|Open source
+Agile software development|Agile
+Scrum (software development)
+DevOps
+Unit testing
+Test-driven development|TDD
+Version control|Source control
+Compiler
+Database
+Relational database
+Firewall (computing)
+Cryptography
+Algorithm
+Data structure
+Binary search
+Merge sort
+Quicksort|Quick sort
+Bubble sort
+Recursion (computer science)
+Computer bug|Software bug|Bug
+Rubber duck debugging
+=2
+Continuous integration|CI
+Continuous delivery|CD
+Site reliability engineering|SRE
+Extreme programming|XP
+Pair programming
+Technical debt
+Dependency injection|DI
+SOLID
+Software design pattern|Design pattern
+Gang of Four (software development)
+The Mythical Man-Month|Mythical Man Month
+CAP theorem
+ACID
+Eventual consistency
+Microservices
+Serverless computing
+Distributed computing
+Reverse proxy
+Load balancing (computing)|Load balancing
+Virtual machine|VM
+Garbage collection (computer science)|Garbage collection|GC
+Memory leak
+Race condition
+Deadlock
+Hash table|Hash map
+Linked list
+Binary tree
+Bloom filter
+Dynamic programming
+Dijkstra's algorithm|Dijkstras algorithm
+A* search algorithm|A*|A star
+PageRank
+=3
+Raft (algorithm)
+Paxos (computer science)
+Byzantine fault|Byzantine generals problem
+Conflict-free replicated data type|CRDT
+MapReduce
+Consistent hashing
+Hash function
+Merkle tree|Hash tree
+Knuth–Morris–Pratt algorithm|KMP|Knuth Morris Pratt
+Rabin–Karp algorithm|Rabin Karp
+Bellman–Ford algorithm|Bellman Ford
+Floyd–Warshall algorithm|Floyd Warshall
+Tarjan's strongly connected components algorithm|Tarjan algorithm
+Red–black tree|Red black tree
+AVL tree
+B-tree
+Trie
+Skip list
+Splay tree
+Fibonacci heap
+Suffix array
+Lamport timestamp|Lamport clock
+Vector clock
+Mealy machine
+Turing machine
+Finite-state machine|Finite state machine|FSM
+Lambda calculus
+Church–Turing thesis|Church Turing thesis
+Hindley–Milner type system|Hindley Milner
+Liskov substitution principle|LSP
+Quine (computing)
+@Culture
+=1
+The Social Network
+Silicon Valley (TV series)
+The Matrix|Matrix
+Blade Runner
+Blade Runner 2049
+Tron
+Tron: Legacy|Tron Legacy
+WarGames|War Games
+Hackers (film)
+The Imitation Game
+The IT Crowd|IT Crowd
+Mr. Robot|Mr Robot
+Black Mirror
+Ex Machina (film)
+Her (2013 film)
+WALL-E|Wall E
+The Terminator|Terminator
+Terminator 2: Judgment Day|Terminator 2|T2
+2001: A Space Odyssey (film)|2001 A Space Odyssey
+Jurassic Park (film)
+Ready Player One
+Minecraft
+World of Warcraft|WoW
+Doom (1993 video game)
+Fortnite
+Portal (video game)
+Among Us
+Tetris
+=2
+Halt and Catch Fire (TV series)
+Pirates of Silicon Valley
+Jobs (film)
+Steve Jobs (film)|Steve Jobs movie
+The Internship (film)
+Sneakers (1992 film)
+Office Space
+Super Pumped
+The Dropout (miniseries)
+WeCrashed
+Devs (miniseries)
+Westworld (TV series)
+Person of Interest (TV series)
+Upload (TV series)
+The Feed (British TV series)
+A.I. Artificial Intelligence|AI Artificial Intelligence
+The Net (1995 film)
+Ghost in the Shell (1995 film)|Ghost in the Shell
+Neuromancer
+Snow Crash
+Cryptonomicon
+The Diamond Age
+The Hacker Crackdown
+The Cuckoo's Egg (book)
+Gödel, Escher, Bach|Godel Escher Bach|GEB
+The Soul of a New Machine|Soul of a New Machine
+The Cathedral and the Bazaar|Cathedral and the Bazaar
+The Innovator's Dilemma|Innovators Dilemma
+Dilbert
+xkcd
+=3
+All your base are belong to us|All your base
+Rickrolling|Rickroll
+Doge (meme)
+Nyan Cat
+Keyboard Cat
+I Can Has Cheezburger?
+1337|Leet
+LOLCODE
+Blue screen of death|BSOD
+Hello, World! program|Hello World
+Konami Code
+Up up down down left right left right B A
+Godwin's law|Godwins law
+Eternal September
+September That Never Ended
+Slashdot effect
+Slashdot
+Hacker News
+Stack Overflow
+Something Awful
+Cory Doctorow
+William Gibson
+Neal Stephenson
+The Innovators (book)
+Code (book)|Code The Hidden Language of Computer Hardware and Software
+Hackers: Heroes of the Computer Revolution|Hackers Heroes of the Computer Revolution
+Where Wizards Stay Up Late
+Masters of Doom
+The Art of Computer Programming|TAOCP
+Structure and Interpretation of Computer Programs|SICP
+Code Complete
+Clean Code
+The Pragmatic Programmer|Pragmatic Programmer
+You Aren't Gonna Need It|YAGNI
