@@ -9,14 +9,16 @@ import {
 const catalog = JSON.parse(readFileSync(new URL("../data/articles.json", import.meta.url), "utf8"));
 const clueAudit = JSON.parse(readFileSync(new URL("../data/clue-audit.json", import.meta.url), "utf8"));
 const scheduleMetadata = JSON.parse(readFileSync(new URL("../data/schedule.json", import.meta.url), "utf8"));
+const published = JSON.parse(readFileSync(new URL("../data/published-days.json", import.meta.url), "utf8"));
 
 test("the catalog and daily schedule stay balanced and use the whole catalog before repeating", () => {
   assert.ok(catalog.length >= 400);
   assert.ok(catalog.every(({ categories, extract }) => categories.length >= 4 && extract));
   assert.deepEqual(scheduleMetadata, catalog.map(({ id, topic, difficulty }) => ({ id, topic, difficulty })));
   const opening = [60903, 26086272, 24893, 45210316, 3228403, 370229, 63569, 25523630, 9815, 16225];
-  const schedule = createSchedule(catalog, DAY_ONE);
-  const reversed = createSchedule([...catalog].reverse(), DAY_ONE);
+  assert.deepEqual(DAY_ONE, opening);
+  const schedule = createSchedule(catalog, published);
+  const reversed = createSchedule([...catalog].reverse(), published);
   assert.deepEqual(schedule(1).map(({ id }) => id), opening);
   assert.equal(new Set(catalog.map(({ topic }) => topic)).size, 10);
   const acrossDays = [];
@@ -33,7 +35,24 @@ test("the catalog and daily schedule stay balanced and use the whole catalog bef
     acrossDays.push(...puzzle.map(({ id }) => id));
   }
   assert.deepEqual(new Set(acrossDays.slice(0, catalog.length)), new Set(catalog.map(({ id }) => id)));
+  assert.deepEqual(acrossDays.slice(0, published.length), published);
   assert.deepEqual(acrossDays.slice(catalog.length, catalog.length + 10), opening.slice(0, acrossDays.length - catalog.length));
+});
+
+test("a catalog release keeps every published slot and uses additions only in future rounds", () => {
+  const original = Array.from({ length: 28 }, (_, id) => ({
+    id, topic: ["A", "B", "C", "D"][id % 4], difficulty: id % 3 + 1,
+  }));
+  const daily = createSchedule(original);
+  const played = [1, 2].flatMap((day) => daily(day).map(({ id }) => id));
+  const additions = Array.from({ length: 13 }, (_, index) => ({
+    id: 100 + index, topic: ["B", "C"][index % 2], difficulty: index % 3 + 1,
+  }));
+  const expanded = createSchedule([...additions, ...original], played);
+  assert.deepEqual([1, 2].flatMap((day) => expanded(day).map(({ id }) => id)), played);
+  const queue = [3, 4, 5].flatMap((day) => expanded(day).map(({ id }) => id));
+  assert.ok(additions.every(({ id }) => queue.slice(0, 21).includes(id)));
+  assert.equal(new Set([...played, ...queue.slice(0, 21)]).size, 41);
 });
 
 test("smaller tracks are spread across the cycle and a partial final day never skips articles", () => {

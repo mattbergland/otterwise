@@ -52,17 +52,17 @@ function hash(value: string) {
 }
 
 export function createSchedule<T extends Pick<Article, "id" | "topic" | "difficulty">>(
-  articles: T[], firstDay: readonly number[] = [],
+  articles: T[], published: readonly number[] = [],
 ) {
   const byId = new Map(articles.map((article) => [article.id, article]));
   if (byId.size !== articles.length || articles.length < QUESTIONS) throw new Error("Invalid puzzle catalog");
-  const cycle = firstDay.map((id) => {
+  if (published.length % QUESTIONS) throw new Error("Published days require ten articles each");
+  const cycle = published.map((id) => {
     const article = byId.get(id);
-    if (!article) throw new Error(`Missing Day 1 article: ${id}`);
+    if (!article) throw new Error(`Missing or repeated published article: ${id}`);
     byId.delete(id);
     return article;
   });
-  if (cycle.length && cycle.length !== QUESTIONS) throw new Error("Day 1 requires ten articles");
   const available = [...byId.values()];
   const topics = [...new Set(available.map((article) => article.topic))].sort();
   const difficulties = [...new Set(available.map((article) => article.difficulty))].sort((a, b) => a - b);

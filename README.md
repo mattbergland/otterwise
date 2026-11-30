@@ -23,7 +23,7 @@ To expand an existing catalog, run `python3 scripts/harvest_wikipedia.py /path/t
 
 Run the pipeline's unit tests with `python3 -m unittest discover -s tests -p 'test_*.py'`. Catalog and schedule checks run with `npm test`.
 
-Day 1 is November 30, 2026 in the browser's local time, with its ten original questions pinned in order. The remaining questions are ordered in one catalog-wide cycle. Shorter topic tracks are spaced across the cycle, using extra questions from larger tracks when ten distinct topics are not possible. Every article appears once before the cycle restarts, including when its end falls partway through a round. Changing the catalog can change later days; treat the active catalog as a release artifact.
+Day 1 is November 30, 2026 in the browser's local time, with its original questions pinned in `data/published-days.json`. Before applying an expanded catalog, run `node --experimental-strip-types scripts/pin_schedule.mjs YYYY-MM-DD` against the previous release with the last date already published. This preserves the exact order of all published questions. Only unplayed future rounds are rebalanced. Shorter topic tracks are spaced across the remaining cycle, using extra questions from larger tracks when ten distinct topics are not possible. Every article appears once before the cycle restarts, including when its end falls partway through a round.
 
 Attempts record the article ID they were played against. During load or import, an older round without IDs, or a round whose attempted IDs don't match the current puzzle, is skipped. Settings and matching rounds are preserved.
 
