@@ -1,15 +1,5 @@
 :root {
   color-scheme: dark;
-  --canvas: #111512;
-  --panel: #191f1a;
-  --surface: #202922;
-  --ink: #f0f4ec;
-  --muted: #a8b6a9;
-  --dim: #819384;
-  --border: #354438;
-  --accent: #c4f88a;
-  --warning: #efd38d;
-  --danger: #ff9f94;
   --control: 12px;
   --card: 18px;
 }
@@ -105,7 +95,7 @@ kbd { font-size: 11px; line-height: 1; font-weight: 400; border: 1px solid color
 .progress { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin: 16px 0 24px; }
 .progress i { height: 4px; background: var(--border); border-radius: 4px; }
 .progress .current { background: var(--muted); }
-.progress .correct { background: var(--accent); }
+.progress .correct { background: var(--success); }
 .progress .close { background: var(--warning); }
 .progress .wrong { background: var(--danger); }
 .progress .skipped { background: var(--dim); }
@@ -125,7 +115,7 @@ kbd { font-size: 11px; line-height: 1; font-weight: 400; border: 1px solid color
 .quiz-foot a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
 .quiz-foot a:hover { color: var(--ink); }
 
-.correct { --outcome: var(--accent); }
+.correct { --outcome: var(--success); }
 .close { --outcome: var(--warning); }
 .wrong, .skipped { --outcome: var(--danger); }
 .answer-banner { display: flex; align-items: center; gap: 14px; color: var(--outcome); background: color-mix(in srgb, var(--outcome) 10%, var(--panel)); border-bottom: 1px solid var(--border); border-radius: var(--card) var(--card) 0 0; padding: 24px 28px; overflow-wrap: anywhere; }
