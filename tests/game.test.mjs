@@ -7,6 +7,7 @@ import {
 } from "../lib/game.ts";
 
 const catalog = JSON.parse(readFileSync(new URL("../data/articles.json", import.meta.url), "utf8"));
+const clueAudit = JSON.parse(readFileSync(new URL("../data/clue-audit.json", import.meta.url), "utf8"));
 
 test("the catalog and daily schedule cover ten topics with mixed difficulty for a year", () => {
   assert.ok(catalog.length >= 400);
@@ -21,6 +22,23 @@ test("the catalog and daily schedule cover ten topics with mixed difficulty for 
     assert.deepEqual(puzzle.map(({ id }) => id), reversed(day).map(({ id }) => id));
     if (day > 1) assert.ok(puzzle.every((article) => !schedule(day - 1).includes(article)));
   }
+});
+
+test("published clues have a unique Wikipedia match and enough specific categories", () => {
+  assert.equal(Object.keys(clueAudit).length, catalog.length);
+  for (const { id, title, categories } of catalog) {
+    const { sizes, specificity, intersection } = clueAudit[id];
+    assert.ok(categories.length >= 4 && categories.length <= 8, title);
+    assert.equal(new Set(categories).size, categories.length, title);
+    assert.equal(sizes.length, categories.length, title);
+    assert.ok(sizes.every((size) => Number.isInteger(size) && size > 0 && size <= 500), title);
+    assert.ok(sizes.filter((size) => size <= 150).length >= 3, title);
+    const score = [...sizes].sort((a, b) => a - b).slice(0, 4).reduce((sum, size) => sum + 1 / Math.log1p(size), 0);
+    assert.ok(score >= 0.82, title);
+    assert.equal(specificity, Math.round(score * 10_000) / 10_000, title);
+    assert.deepEqual(intersection, [id], title);
+  }
+  assert.ok(!catalog.some(({ title }) => ["Artificial intelligence", "Spotify Wrapped"].includes(title)));
 });
 
 test("Day 1 starts at local midnight on November 30", () => {

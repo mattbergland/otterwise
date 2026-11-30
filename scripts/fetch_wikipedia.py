@@ -4,7 +4,9 @@ import argparse
 import concurrent.futures
 import html
 import json
+import math
 import re
+import threading
 import time
 import unicodedata
 import urllib.error
@@ -16,6 +18,15 @@ ROOT = Path(__file__).resolve().parents[1]
 API = "https://en.wikipedia.org/w/api.php"
 WIKIDATA = "https://www.wikidata.org/w/api.php"
 USER_AGENT = "Otterwise/1.0 (https://github.com/mattbergland/otterwise)"
+MAX_CATEGORY_PAGES = 500
+SPECIFIC_CATEGORY_PAGES = 150
+MIN_SPECIFIC_CLUES = 3
+MIN_CLUES = 4
+MAX_CLUES = 8
+MIN_SPECIFICITY = 0.82
+REQUEST_INTERVAL = 0.6
+REQUEST_LOCK = threading.Lock()
+next_request = 0.0
 MAINTENANCE = re.compile(
     r"^(?:articles?\b|all articles\b|wikipedia\b|cs1\b|webarchive\b|use (?:dmy|mdy|"
     r"american|british|canadian|australian|new zealand|indian|irish|oxford)\b|"
@@ -29,6 +40,16 @@ MAINTENANCE = re.compile(
 )
 
 
+def wait_for_request_slot(delay=0):
+    global next_request
+    with REQUEST_LOCK:
+        if delay:
+            next_request = max(next_request, time.monotonic() + delay)
+            return
+        time.sleep(max(0, next_request - time.monotonic()))
+        next_request = time.monotonic() + REQUEST_INTERVAL
+
+
 def query(endpoint=API, **params):
     url = endpoint + "?" + urllib.parse.urlencode({
         "action": "query", "format": "json", "formatversion": 2, **params,
@@ -36,11 +57,21 @@ def query(endpoint=API, **params):
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(5):
         try:
+            wait_for_request_slot()
             with urllib.request.urlopen(request, timeout=25) as response:
                 data = json.load(response)
             if "error" in data:
                 raise RuntimeError(data["error"])
             return data
+        except urllib.error.HTTPError as error:
+            if attempt == 4 or error.code not in (429, 500, 502, 503, 504):
+                raise
+            retry_after = error.headers.get("Retry-After", "")
+            delay = max(30 if error.code == 429 else 0, 2 ** attempt)
+            if retry_after.isdecimal():
+                delay = max(delay, int(retry_after))
+            print(f"Wikimedia returned HTTP {error.code}; pausing requests for {delay} seconds", flush=True)
+            wait_for_request_slot(delay)
         except (urllib.error.URLError, TimeoutError, RuntimeError):
             if attempt == 4:
                 raise
@@ -147,6 +178,60 @@ def clue_words(value):
     }
 
 
+def category_sizes(names):
+    data = query(titles="|".join("Category:" + name for name in names), prop="categoryinfo")
+    return {
+        page["title"][9:]: info["pages"]
+        for page in data["query"]["pages"]
+        if (info := page.get("categoryinfo")) and not info.get("hidden")
+    }
+
+
+def select_clues(categories, sizes):
+    ranked = sorted(
+        (name for name in categories if 0 < sizes.get(name, 0) <= MAX_CATEGORY_PAGES),
+        key=lambda name: (sizes[name], name),
+    )
+    if len(ranked) < MIN_CLUES or sum(sizes[name] <= SPECIFIC_CATEGORY_PAGES for name in ranked) < MIN_SPECIFIC_CLUES:
+        return None
+    specificity = sum(1 / math.log1p(sizes[name]) for name in ranked[:MIN_CLUES])
+    if specificity < MIN_SPECIFICITY:
+        return None
+    return ranked[:MAX_CLUES], round(specificity, 4)
+
+
+def category_memberships(anchor, other_clues):
+    params = {
+        "generator": "categorymembers", "gcmtitle": "Category:" + anchor,
+        "gcmnamespace": 0, "gcmtype": "page", "gcmlimit": "max",
+        "prop": "categories", "cllimit": "max",
+        "clcategories": "|".join("Category:" + name for name in other_clues),
+    }
+    memberships = {}
+    continuation = {}
+    while True:
+        result = query(**params, **continuation)
+        for page in result.get("query", {}).get("pages", []):
+            matches = memberships.setdefault(page["pageid"], set())
+            matches.update(category["title"][9:] for category in page.get("categories", []))
+        continuation = result.get("continue")
+        if not continuation:
+            return memberships
+
+
+def certify_clues(articles):
+    anchor = articles[0]["categories"][0]
+    others = sorted({name for article in articles for name in article["categories"][1:]})
+    memberships = category_memberships(anchor, others)
+    return {
+        article["id"]: sorted(
+            page_id for page_id, matched in memberships.items()
+            if matched.issuperset(article["categories"][1:])
+        )
+        for article in articles
+    }
+
+
 def image_batch(names):
     data = query(
         titles="|".join("File:" + name for name in names), redirects=1,
@@ -177,8 +262,8 @@ def image_batch(names):
     return images
 
 
-def collect(titles):
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+def collect(titles, workers):
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         found = dict(pair for batch in pool.map(page_batch, batches(list(titles), 16)) for pair in batch.items())
         items = {}
         wikidata_ids = {}
@@ -192,7 +277,7 @@ def collect(titles):
             spoilers = set().union(*(clue_words(value) for value in (page["title"], requested, *aliases)))
             categories = [name for name in categories if not (clue_words(name) & spoilers)]
             extract = re.sub(r"\s+", " ", page.get("extract", "").split("\n")[0]).strip()
-            if len(categories) < 4 or not extract:
+            if len(categories) < MIN_CLUES or not extract:
                 continue
             if len(extract) > 730:
                 boundary = extract.rfind(". ", 260, 728)
@@ -209,6 +294,39 @@ def collect(titles):
                 if alias != canonical and alias not in article["aliases"]:
                     article["aliases"].append(alias)
 
+        category_names = sorted({name for article in items.values() for name in article["categories"]})
+        print(f"Checking sizes of {len(category_names)} categories across {len(items)} candidate articles", flush=True)
+        sizes = {
+            name: size for result in pool.map(category_sizes, batches(category_names, 50))
+            for name, size in result.items()
+        }
+        by_anchor, audit = {}, {}
+        for title, article in list(items.items()):
+            selected = select_clues(article["categories"], sizes)
+            if not selected:
+                del items[title]
+                continue
+            article["categories"], specificity = selected
+            audit[str(article["id"])] = {
+                "sizes": [sizes[name] for name in article["categories"]],
+                "specificity": specificity,
+            }
+            by_anchor.setdefault(article["categories"][0], []).append(article)
+        print(f"{len(items)} pass the specificity gate; checking their intersections", flush=True)
+        intersections = {
+            page_id: matches
+            for result in pool.map(certify_clues, (group for value in by_anchor.values() for group in batches(value, 7)))
+            for page_id, matches in result.items()
+        }
+        for title, article in list(items.items()):
+            page_id = article["id"]
+            if intersections[page_id] == [page_id]:
+                audit[str(page_id)]["intersection"] = intersections[page_id]
+            else:
+                del items[title]
+                del audit[str(page_id)]
+
+        wikidata_ids = {article["id"]: wikidata_ids[article["id"]] for article in items.values()}
         names = sorted({
             page["pageimage"] for page in found.values()
             if page["title"] in items and "pageimage" in page and "thumbnail" in page
@@ -229,15 +347,21 @@ def collect(titles):
                 items[page["title"]]["image"] = {
                     **credits[name], "url": page["thumbnail"]["source"],
                 }
-    return list(items.values())
+    return list(items.values()), audit
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "data/articles.json")
+    parser.add_argument("--audit", type=Path, default=ROOT / "data/clue-audit.json")
+    parser.add_argument("--workers", type=int, default=3)
     args = parser.parse_args()
     titles = read_titles()
     print(f"Fetching {len(titles)} curated Wikipedia titles", flush=True)
-    articles = collect(titles)
+    articles, audit = collect(titles, args.workers)
+    print(f"Eligible per topic: {dict(sorted((topic, sum(a['topic'] == topic for a in articles)) for topic in {a['topic'] for a in articles}))}", flush=True)
+    if len(articles) < 400:
+        parser.error(f"Only {len(articles)} articles passed; expand the curated list before publishing")
     args.output.write_text(json.dumps(articles, ensure_ascii=False, separators=(",", ":")) + "\n")
+    args.audit.write_text(json.dumps(audit, separators=(",", ":")) + "\n")
     print(f"Wrote {len(articles)} articles to {args.output}")

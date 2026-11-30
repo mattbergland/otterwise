@@ -1,4 +1,105 @@
 # Topic | Difficulty | Canonical article or redirect | Optional answer aliases separated by |
+# Additional candidates inspired by https://desmony.github.io/cfdb/
+@AI
+=2
+ASIMO
+Roko's basilisk
+=3
+Stochastic parrot
+@Systems
+=2
+Tails (operating system)
+Encarta|Microsoft Encarta
+@People
+=2
+Aaron Swartz
+Blaise Pascal
+Elizabeth Holmes
+John McAfee
+Sam Bankman-Fried|SBF
+Nikola Tesla
+Richard Feynman
+=3
+Lewis Carroll
+Stockton Rush
+George Eastman
+@Silicon Valley
+=2
+Nokia
+The Boring Company
+Industrial Light & Magic|ILM
+Cambridge Analytica
+=3
+RAND Corporation|RAND
+LG Corporation|LG
+@Hardware
+=2
+Blu-ray
+Radar
+Cathode-ray tube|CRT
+Casio
+=3
+Pacemaker
+Canadarm
+Sojourner (rover)
+Hubble Space Telescope
+@Internet
+=2
+Silk Road (marketplace)
+Archive of Our Own|AO3
+GeoGuessr
+r/place
+Streisand effect
+FiveThirtyEight|538
+=3
+Minitel
+Nupedia
+Wplace
+ICANN
+arXiv
+Time Cube
+@Math
+=2
+Tower of Hanoi
+Pareto principle|80/20 rule
+Arrow's impossibility theorem
+=3
+Dodecagon
+@Software engineering
+=2
+ASCII
+Quine (computing)
+=3
+Jargon File
+@Culture
+=2
+Civilization (series)
+Outer Wilds
+Spore (2008 video game)
+No Man's Sky
+Sonic the Hedgehog
+Papers, Please
+Valorant
+Elden Ring
+Skibidi Toilet
+Donkey Kong
+Half-Life (video game)
+Hollow Knight
+Death Stranding
+Resident Evil
+Left 4 Dead
+=3
+Azeroth
+Sealioning
+Uncanny valley
+Goncharov (meme)
+IShowSpeed|iShowSpeed
+Persona (series)
+Sam & Max
+Gordon Freeman
+Dril
+Northernlion
+# Original Otterwise candidate pool
 @Languages
 =1
 Python (programming language)
@@ -170,9 +271,6 @@ WINE
 OpenSSL
 @AI
 =1
-Artificial intelligence|AI
-Machine learning|ML
-Deep learning
 ChatGPT
 OpenAI
 Claude (language model)
@@ -188,8 +286,6 @@ Google Assistant
 AlphaGo
 Turing test
 Robotics
-Natural language processing|NLP
-Computer vision
 Large language model|LLM
 Generative artificial intelligence|Generative AI
 Recommendation system|Recommender system
@@ -516,7 +612,6 @@ Photolithography
 IBM Deep Blue|Deep Blue
 @Internet
 =1
-Internet
 World Wide Web|WWW|The Web
 Wi-Fi|WiFi
 Bluetooth
@@ -539,7 +634,6 @@ WhatsApp
 Signal (messaging app)
 Zoom (software)
 Slack (software)
-Spotify Wrapped|Wrapped
 Bitcoin
 =2
 ARPANET
@@ -565,7 +659,6 @@ Internet Relay Chat|IRC
 Simple Mail Transfer Protocol|SMTP
 File Transfer Protocol|FTP
 Virtual private network|VPN
-Cloud computing
 Amazon Web Services|AWS
 Microsoft Azure|Azure
 Google Cloud Platform|Google Cloud|GCP
@@ -609,11 +702,7 @@ Fibonacci sequence|Fibonacci numbers
 Prime number
 Infinity
 Pythagorean theorem|Pythagoras theorem
-Calculus
 Linear algebra
-Geometry
-Probability
-Statistics
 Bayes' theorem|Bayes theorem
 Normal distribution|Gaussian distribution|Bell curve
 Game theory
@@ -694,8 +783,6 @@ Andrew Wiles
 Paul Erdős
 @Software engineering
 =1
-Software engineering
-Computer programming|Programming
 Object-oriented programming|OOP
 Functional programming
 Open-source software|Open source
@@ -706,7 +793,6 @@ Unit testing
 Test-driven development|TDD
 Version control|Source control
 Compiler
-Database
 Relational database
 Firewall (computing)
 Cryptography
