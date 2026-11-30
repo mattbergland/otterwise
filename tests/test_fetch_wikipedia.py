@@ -1,7 +1,9 @@
+import io
+import json
 import unittest
 from unittest.mock import patch
 
-from scripts.fetch_wikipedia import category_memberships, category_sizes, certify_clues, closest_matches, eligible_expansion, guessability, page_batch, read_titles, reveals_answer, safe_categories, select_clues
+from scripts.fetch_wikipedia import MalformedGuesses, blind_guesses, category_memberships, category_sizes, certify_clues, closest_matches, eligible_expansion, guessability, page_batch, read_titles, reveals_answer, safe_categories, select_clues
 from scripts.harvest_wikipedia import discover
 
 
@@ -136,3 +138,59 @@ class ClueQualityTests(unittest.TestCase):
         self.assertEqual(audit["guessability"]["rank"], 2)
         self.assertEqual(audit["guessability"]["originalRank"], 4)
         self.assertEqual([call.args for call in blind.call_args_list], [(selected,), (revised,)])
+
+    @staticmethod
+    def guess_response(guesses):
+        return io.StringIO(json.dumps({"output": [{"type": "message", "content": [
+            {"type": "output_text", "text": json.dumps({"guesses": guesses})},
+        ]}]}))
+
+    @patch("scripts.fetch_wikipedia.time.sleep")
+    @patch("scripts.fetch_wikipedia.urllib.request.urlopen")
+    @patch.dict("os.environ", {"OPENAI_API_KEY": "test"})
+    def test_blind_request_enforces_five_titles_and_retries_bad_responses(self, urlopen, sleep):
+        guesses = ["One", "Two", "Three", "Four", "Five"]
+        urlopen.side_effect = [self.guess_response(guesses[:4]), self.guess_response(guesses)]
+        self.assertEqual(blind_guesses(["Clue"]), guesses)
+        request = json.loads(urlopen.call_args.args[0].data)
+        response_format = request["text"]["format"]
+        self.assertEqual(response_format["type"], "json_schema")
+        self.assertTrue(response_format["strict"])
+        self.assertEqual(response_format["schema"]["properties"]["guesses"], {
+            "type": "array", "items": {"type": "string"}, "minItems": 5, "maxItems": 5,
+        })
+        sleep.assert_called_once_with(1)
+
+    @patch("scripts.fetch_wikipedia.time.sleep")
+    @patch("scripts.fetch_wikipedia.urllib.request.urlopen")
+    @patch.dict("os.environ", {"OPENAI_API_KEY": "test"})
+    def test_exhausted_malformed_responses_reject_only_the_affected_question(self, urlopen, sleep):
+        selection = softbank_selection()
+        selected, reserves, _, _ = selection
+        members = {1: set(selected + reserves)}
+        article = {"id": 1, "title": "SoftBank Group", "aliases": []}
+        first = certify_clues(1, selection, SOFTBANK, members, {})
+        guesses = ["SoftBank Group", "Two", "Three", "Four", "Five"]
+        urlopen.side_effect = [io.StringIO("{}"), self.guess_response(guesses + ["Six"]),
+                               self.guess_response([*guesses[:4], " "]), self.guess_response(guesses)]
+        with patch("builtins.print") as log:
+            self.assertIsNone(guessability(article, first, selection, SOFTBANK, members, {}, blind_guesses))
+        self.assertIn("rejected SoftBank Group (1)", log.call_args.args[0])
+        self.assertEqual(urlopen.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+        _, audit = guessability(article, first, selection, SOFTBANK, members, {}, blind_guesses)
+        self.assertEqual(audit["guessability"]["rank"], 1)
+
+    def test_malformed_reserve_clues_reject_the_question(self):
+        selection = softbank_selection()
+        selected, reserves, _, _ = selection
+        members = {1: set(selected + reserves)}
+        article = {"id": 1, "title": "SoftBank Group", "aliases": []}
+        first = certify_clues(1, selection, SOFTBANK, members, {})
+        blind = unittest.mock.Mock(side_effect=[
+            ["One", "Two", "Three", "Four", "Five"], MalformedGuesses("Bad response"),
+        ])
+        with patch("builtins.print") as log:
+            self.assertIsNone(guessability(article, first, selection, SOFTBANK, members, {}, blind))
+        self.assertEqual(blind.call_count, 2)
+        self.assertIn("rejected SoftBank Group (1)", log.call_args.args[0])

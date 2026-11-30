@@ -492,6 +492,23 @@ def normalize_answer(value):
     return " ".join(re.sub(r"[^\w+#*=&]+|_", " ", value).split())
 
 
+class MalformedGuesses(ValueError):
+    pass
+
+
+def parse_blind_guesses(response):
+    try:
+        output = json.load(response)["output"]
+        choice = next(content["text"] for item in output if item["type"] == "message"
+                      for content in item["content"] if content["type"] == "output_text")
+        guesses = json.loads(choice)["guesses"]
+    except (ValueError, KeyError, StopIteration, TypeError) as error:
+        raise MalformedGuesses("Guessability model response did not contain a valid guesses array") from error
+    if not isinstance(guesses, list) or len(guesses) != 5 or not all(isinstance(title, str) and title.strip() for title in guesses):
+        raise MalformedGuesses("Guessability model did not return five article titles")
+    return guesses
+
+
 def blind_guesses(clues):
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
@@ -500,8 +517,18 @@ def blind_guesses(clues):
         "model": GUESS_MODEL,
         "instructions": GUESS_PROMPT,
         "input": "Return JSON for these clues:\n" + json.dumps(clues, ensure_ascii=False),
-        "text": {"format": {"type": "json_object"}},
-        "max_output_tokens": 180,
+        "text": {"format": {
+            "type": "json_schema",
+            "name": "wikipedia_article_guesses",
+            "strict": True,
+            "schema": {
+                "type": "object",
+                "properties": {"guesses": {"type": "array", "items": {"type": "string"}, "minItems": 5, "maxItems": 5}},
+                "required": ["guesses"],
+                "additionalProperties": False,
+            },
+        }},
+        "max_output_tokens": 300,
         "temperature": 0,
         "store": False,
     }
@@ -509,25 +536,27 @@ def blind_guesses(clues):
         "https://api.openai.com/v1/responses", data=json.dumps(data).encode(),
         headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
     )
-    for attempt in range(5):
+    malformed = failures = 0
+    while True:
         try:
             with urllib.request.urlopen(request, timeout=35) as response:
-                output = json.load(response)["output"]
-            choice = next(content["text"] for item in output if item["type"] == "message"
-                          for content in item["content"] if content["type"] == "output_text")
-            guesses = json.loads(choice)["guesses"]
-            if not isinstance(guesses, list) or len(guesses) != 5 or not all(isinstance(title, str) and title for title in guesses):
-                raise ValueError("Guessability model did not return five article titles")
-            return guesses
+                return parse_blind_guesses(response)
+        except MalformedGuesses:
+            malformed += 1
+            if malformed == 3:
+                raise
+            time.sleep(2 ** (malformed - 1))
         except urllib.error.HTTPError as error:
-            if attempt == 4 or error.code not in (429, 500, 502, 503, 504):
+            failures += 1
+            if failures == 5 or error.code not in (429, 500, 502, 503, 504):
                 raise
             retry = error.headers.get("Retry-After", "")
-            time.sleep(max(int(retry) if retry.isdecimal() else 0, 2 ** attempt))
-        except (TimeoutError, ValueError, KeyError, StopIteration, urllib.error.URLError):
-            if attempt == 4:
+            time.sleep(max(int(retry) if retry.isdecimal() else 0, 2 ** (failures - 1)))
+        except (TimeoutError, urllib.error.URLError):
+            failures += 1
+            if failures == 5:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(2 ** (failures - 1))
 
 
 def guessability(article, certified, selection, sizes, memberships, views, guesses_for):
@@ -535,13 +564,19 @@ def guessability(article, certified, selection, sizes, memberships, views, guess
     answers = {normalize_answer(name) for name in [article["title"], *article["aliases"]]} - {""}
 
     def evaluate(candidate):
-        guesses = guesses_for(candidate)
+        try:
+            guesses = guesses_for(candidate)
+        except MalformedGuesses as error:
+            print(f"Blind guessability: rejected {article['title']} ({article['id']}): {error}", flush=True)
+            return None
         return {
             "model": GUESS_MODEL, "guesses": guesses,
             "rank": next((rank for rank, title in enumerate(guesses, 1) if normalize_answer(title) in answers), None),
         }
 
     result = evaluate(names)
+    if result is None:
+        return None
     if result["rank"] and result["rank"] <= 3:
         return names, {**audit, "guessability": result}
     if len(names) < MAX_CLUES:
@@ -554,7 +589,7 @@ def guessability(article, certified, selection, sizes, memberships, views, guess
             if revised:
                 adjusted_names, adjusted_audit = revised
                 adjusted = evaluate(adjusted_names)
-                if adjusted["rank"] and adjusted["rank"] <= 3:
+                if adjusted and adjusted["rank"] and adjusted["rank"] <= 3:
                     return adjusted_names, {**adjusted_audit, "guessability": {**adjusted, "addedClue": extra, "originalRank": result["rank"]}}
     return None
 
